@@ -335,12 +335,15 @@
 
         <div>
           <p class="eyebrow m-0 mb-2.5">필터</p>
-          <div class="flex flex-wrap gap-2" id="filterButtonsStep2">
-            <button type="button" data-filter="none" class="filter-btn-2 opt pill is-on h-11 px-5 text-sm font-bold">원본</button>
-            <button type="button" data-filter="bw" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">흑백</button>
-            <button type="button" data-filter="warm" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">웜 빈티지</button>
-            <button type="button" data-filter="cool" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">쿨 톤</button>
-            <button type="button" data-filter="pink" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">소프트 핑크</button>
+          <div class="flex flex-wrap gap-1.5" id="filterButtonsStep2">
+            <button type="button" data-filter="none" class="filter-btn-2 opt pill is-on h-10 px-3 text-[13px] font-bold whitespace-nowrap">원본</button>
+            <button type="button" data-filter="bw" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">흑백</button>
+            <button type="button" data-filter="warm" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">웜 빈티지</button>
+            <button type="button" data-filter="cool" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">쿨 톤</button>
+            <button type="button" data-filter="pink" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">소프트 핑크</button>
+            <button type="button" data-filter="clear" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">클리어</button>
+            <button type="button" data-filter="film" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">필름</button>
+            <button type="button" data-filter="vivid" class="filter-btn-2 opt pill h-10 px-3 text-[13px] font-bold whitespace-nowrap">비비드</button>
           </div>
         </div>
 
@@ -833,6 +836,10 @@
           case 'warm': return 'sepia(22%) saturate(118%) brightness(104%)';
           case 'cool': return 'saturate(92%) hue-rotate(-8deg) brightness(104%) contrast(104%)';
           case 'pink': return 'saturate(110%) brightness(106%) contrast(96%) sepia(10%) hue-rotate(-18deg)';
+          // the soft look already brightens every shot, so these stay gentle on brightness
+          case 'clear': return 'brightness(109%) contrast(88%) saturate(78%) hue-rotate(-4deg)';
+          case 'film': return 'sepia(38%) saturate(66%) contrast(116%) brightness(93%) hue-rotate(-8deg)';
+          case 'vivid': return 'saturate(140%) contrast(110%) brightness(100%)';
           default: return 'none';
         }
       }
