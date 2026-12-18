@@ -3,164 +3,197 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MY 4CUT STUDIO — 갤럭시탭 인생네컷 포토부스</title>
-  <meta name="theme-color" content="#FF5A26" />
+  <title>MY 4CUT STUDIO</title>
+  <meta name="theme-color" content="#FBFAF8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <script src="config.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pearl: '#FBFAF8', mist: '#F3F2EE', ink: '#1E2433', sub: '#5E6475', line: '#E3E1DC',
+            navy: { DEFAULT: '#1F2D4A', 700: '#17223A', 50: '#EEF1F6' }, champagne: '#E9DCC2'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'system-ui', 'sans-serif'],
+            serif: ['"Nanum Myeongjo"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F6F4F0;
-      color: #18181B;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FBFAF8;
+      color: #1E2433;
       margin: 0;
       overflow-x: hidden;
     }
+    /* ---- v1.0 Pearl & Navy components ---- */
+    .card { background: #FFFFFF; border: 1px solid #E3E1DC; border-radius: 10px; box-shadow: 0 10px 30px rgba(30, 36, 51, 0.06); }
+    .opt { background: #FFFFFF; border: 2px solid #E3E1DC; border-radius: 8px; color: #1E2433; transition: border-color .15s, background-color .15s, transform .1s; cursor: pointer; }
+    .opt:hover { border-color: #B9BEC9; }
+    .opt:active { transform: scale(0.985); }
+    .opt.is-on { border-color: #1F2D4A; background: #F7F8FB; }
+    .opt.pill { border-radius: 999px; }
+    .btn-primary { background: #1F2D4A; color: #FFFFFF; border-radius: 999px; font-weight: 700; letter-spacing: 0.03em; transition: background-color .15s, transform .1s; }
+    .btn-primary:hover { background: #17223A; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { background: #E3E1DC; color: #8A90A0; cursor: not-allowed; }
+    .btn-ghost { background: #FFFFFF; border: 1.5px solid #D5D3CD; color: #1E2433; border-radius: 999px; font-weight: 700; transition: border-color .15s; }
+    .btn-ghost:hover { border-color: #1F2D4A; }
+    .eyebrow { font-size: 12px; letter-spacing: 0.24em; font-weight: 700; color: #1F2D4A; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #C9CCD3; flex-shrink: 0; }
+    .mini-cell { display: block; background: #DADDE3; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 1px solid #E3E1DC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #5E6475; transition: border-color .15s, color .15s; }
+    .icon-btn:hover { border-color: #1F2D4A; color: #1F2D4A; }
+    .step-pill { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8A90A0; font-size: 12px; font-weight: 700; background: transparent; border: 0; padding: 4px 2px; cursor: pointer; }
+    .step-pill .bar { width: 44px; height: 4px; border-radius: 2px; background: #E3E1DC; }
+    .step-pill.is-done .bar { background: #8D97AB; }
+    .step-pill.is-on { color: #1F2D4A; }
+    .step-pill.is-on .bar { background: #1F2D4A; }
+    .field { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #E3E1DC; font-size: 14px; color: #1E2433; background: #FFFFFF; }
+    .field:focus { outline: none; border-color: #1F2D4A; }
+
     .mirror { transform: scaleX(-1); }
-    .flash-overlay {
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease-out;
-    }
-    .flash-overlay.active {
-      opacity: 0.95;
-      transition: none;
-    }
+    .flash-overlay { pointer-events: none; opacity: 0; transition: opacity 0.12s ease-out; }
+    .flash-overlay.active { opacity: 0.95; transition: none; }
     .filter-none { filter: none; }
     .filter-bw { filter: grayscale(100%) contrast(1.12); }
     .filter-warm { filter: sepia(22%) saturate(1.18) brightness(1.04); }
     .filter-cool { filter: saturate(0.92) hue-rotate(-8deg) brightness(1.04) contrast(1.04); }
     .filter-pink { filter: saturate(1.1) brightness(1.06) contrast(0.96) sepia(10%) hue-rotate(-18deg); }
 
-    .countdown-pop {
-      animation: popScale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .countdown-pop { animation: popScale 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes popScale {
       0% { transform: scale(1.6); opacity: 0; }
       40% { transform: scale(0.95); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .toast-enter {
-      animation: toastUp 0.25s ease-out forwards;
-    }
+    .toast-enter { animation: toastUp 0.25s ease-out forwards; }
     @keyframes toastUp {
       from { opacity: 0; transform: translate(-50%, 14px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
-    /* Custom subtle scrollbar */
+    @media (prefers-reduced-motion: reduce) {
+      .countdown-pop, .toast-enter { animation: none; }
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #D5D3CD; border-radius: 999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200 px-4 py-2.5">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-[#FF5A26] text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="camera" class="w-5 h-5"></i>
-        </div>
-        <div class="leading-tight">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-zinc-900">MY 4CUT STUDIO</h1>
-          <p class="text-[11px] text-zinc-500 hidden sm:block">갤럭시탭 포토부스 프로토타입</p>
-        </div>
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-pearl/95 backdrop-blur border-b border-line">
+    <div class="max-w-[1240px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-8 h-px bg-navy shrink-0" aria-hidden="true"></span>
+        <span class="text-[13px] tracking-[0.3em] font-bold text-navy whitespace-nowrap">MY 4CUT STUDIO</span>
+        <span id="eventNameLabel" class="hidden text-[13px] text-sub truncate"></span>
       </div>
 
-      <!-- Step Indicator -->
-      <nav aria-label="진행 단계" class="flex items-center gap-1 sm:gap-1.5 bg-stone-100 p-1 rounded-full">
-        <button type="button" data-step-nav="1" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-zinc-900 text-white">1. 레이아웃</button>
-        <button type="button" data-step-nav="2" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">2. 촬영</button>
-        <button type="button" data-step-nav="3" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">3. 사진 선택</button>
-        <button type="button" data-step-nav="4" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">4. 꾸미기</button>
-        <button type="button" data-step-nav="5" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">5. QR 저장</button>
+      <nav aria-label="진행 단계" class="flex items-end gap-2 sm:gap-3">
+        <button type="button" data-step-nav="1" class="step-pill is-on"><span class="bar"></span>레이아웃</button>
+        <button type="button" data-step-nav="2" class="step-pill"><span class="bar"></span>촬영</button>
+        <button type="button" data-step-nav="3" class="step-pill"><span class="bar"></span>사진 고르기</button>
+        <button type="button" data-step-nav="4" class="step-pill"><span class="bar"></span>꾸미기</button>
+        <button type="button" data-step-nav="5" class="step-pill"><span class="bar"></span>QR 받기</button>
       </nav>
 
-      <!-- Utility Controls -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="btnSoundToggle" title="셔터음 켜기/끄기" class="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 flex items-center justify-center text-zinc-700 transition">
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="idleTimer" class="hidden mr-1 text-xl font-bold tabular-nums text-ink" title="아무 조작이 없으면 처음 화면으로 돌아가요"></span>
+        <button type="button" id="btnSoundToggle" title="셔터음 켜기/끄기" aria-label="셔터음 켜기/끄기" class="icon-btn">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
-        <button type="button" id="btnCloudSettings" title="QR 클라우드 업로드 설정" class="h-9 px-2.5 sm:px-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 transition">
-          <i data-lucide="cloud" class="w-4 h-4 text-[#FF5A26]"></i>
-          <span class="hidden md:inline">QR 연동</span>
+        <button type="button" id="btnCloudSettings" title="설정" aria-label="설정" class="icon-btn">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
-        <button type="button" id="btnFullscreen" title="전체화면 전환" class="w-9 h-9 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 flex items-center justify-center text-zinc-700 transition">
+        <button type="button" id="btnFullscreen" title="전체화면 전환" aria-label="전체화면 전환" class="icon-btn">
           <i data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5">
+  <main class="flex-1 w-full max-w-[1240px] mx-auto px-6 py-6">
 
-    <!-- ==================== STEP 1: LAYOUT SELECT ==================== -->
-    <section id="viewLayout" class="hidden grid-cols-1 gap-5 items-start">
-      <div class="max-w-3xl w-full mx-auto text-center py-4 sm:py-8">
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900">어떤 스타일로 찍을까요?</h2>
-        <p class="text-sm text-zinc-500 mt-2">고른 레이아웃에 맞는 화면 비율로 촬영돼서, 사진이 잘리지 않아요.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-7">
-          <button type="button" data-layout="strip" class="layout-card bg-white rounded-3xl border-2 border-stone-200 hover:border-[#FF5A26] active:scale-[0.99] p-6 sm:p-8 transition shadow-sm">
-            <div class="mx-auto w-20 bg-zinc-900 rounded-md p-1.5 flex flex-col gap-1">
-              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
-              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
-              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
-              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
-            </div>
-            <p class="mt-5 text-lg font-extrabold text-zinc-900">1×4 클래식 스트립</p>
-            <p class="mt-1 text-xs text-zinc-500">정통 인생네컷 · 가로형 사진 4장을 세로로</p>
-          </button>
-          <button type="button" data-layout="grid" class="layout-card bg-white rounded-3xl border-2 border-stone-200 hover:border-[#FF5A26] active:scale-[0.99] p-6 sm:p-8 transition shadow-sm">
-            <div class="mx-auto w-32 bg-zinc-900 rounded-md p-1.5 grid grid-cols-2 gap-1">
-              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
-              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
-              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
-              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
-            </div>
-            <p class="mt-5 text-lg font-extrabold text-zinc-900">2×2 포토카드</p>
-            <p class="mt-1 text-xs text-zinc-500">세로형 사진 4장을 2×2로</p>
-          </button>
+    <!-- ==================== STEP 1: LAYOUT + FRAME ==================== -->
+    <section id="viewLayout" class="hidden grid-cols-1">
+      <div class="text-center">
+        <h1 class="font-serif text-[44px] font-extrabold tracking-tight leading-tight">오늘을 네 컷에 담다</h1>
+        <p class="mt-2 text-base text-sub">레이아웃과 프레임을 고르고 촬영을 시작하세요</p>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-7">
+        <button type="button" data-layout="strip" class="layout-card opt is-on w-[280px] h-[310px] flex flex-col items-center justify-center gap-4">
+          <span data-mini-frame class="w-[66px] p-[5px] flex flex-col gap-1 border border-[#C9CCD3]" style="background:#FFFFFF" aria-hidden="true">
+            <span class="mini-cell aspect-[516/374]"></span><span class="mini-cell aspect-[516/374]"></span><span class="mini-cell aspect-[516/374]"></span><span class="mini-cell aspect-[516/374]"></span>
+          </span>
+          <span class="font-serif text-2xl font-extrabold">클래식 스트립</span>
+          <span class="text-[13px] tracking-[0.2em] text-sub">1 × 4 · 가로 사진</span>
+        </button>
+        <button type="button" data-layout="grid" class="layout-card opt w-[280px] h-[310px] flex flex-col items-center justify-center gap-4">
+          <span data-mini-frame class="w-[118px] p-[5px] grid grid-cols-2 gap-1 border border-[#C9CCD3]" style="background:#FFFFFF" aria-hidden="true">
+            <span class="mini-cell aspect-[530/720]"></span><span class="mini-cell aspect-[530/720]"></span><span class="mini-cell aspect-[530/720]"></span><span class="mini-cell aspect-[530/720]"></span>
+          </span>
+          <span class="font-serif text-2xl font-extrabold">포토카드</span>
+          <span class="text-[13px] tracking-[0.2em] text-sub">2 × 2 · 세로 사진</span>
+        </button>
+
+        <span class="hidden lg:block w-px h-[260px] bg-line mx-2" aria-hidden="true"></span>
+
+        <div class="w-[320px] flex flex-col gap-3">
+          <p class="eyebrow m-0">FRAME</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-frame="pearl-white" class="opt is-on h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#FFFFFF"></span><span class="text-[15px] font-medium">화이트</span></button>
+            <button type="button" data-frame="ivory" class="opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F4EDE0"></span><span class="text-[15px] font-medium">아이보리</span></button>
+            <button type="button" data-frame="champagne" class="opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#E9DCC2"></span><span class="text-[15px] font-medium">샴페인</span></button>
+            <button type="button" data-frame="blush" class="opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F2D9D6"></span><span class="text-[15px] font-medium">블러시 핑크</span></button>
+            <button type="button" data-frame="navy" class="opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#1F2D4A"></span><span class="text-[15px] font-medium">네이비</span></button>
+            <button type="button" data-frame="black" class="opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#161616"></span><span class="text-[15px] font-medium">블랙</span></button>
+          </div>
+          <p class="m-0 text-xs text-sub">프레임은 꾸미기 단계에서도 바꿀 수 있어요.</p>
         </div>
+      </div>
+
+      <div class="mt-9 flex justify-center">
+        <button type="button" id="btnStartFromLayout" class="btn-primary h-16 px-[72px] text-xl">촬영 시작하기</button>
       </div>
     </section>
 
     <!-- ==================== STEP 2: SHOOTING ==================== -->
-    <section id="viewStep1" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-      <!-- Camera Stage -->
-      <div class="lg:col-span-8 bg-zinc-950 rounded-3xl overflow-hidden shadow-lg border border-zinc-800 relative">
-        <!-- Status Bar on Camera -->
+    <section id="viewStep1" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 rounded-[10px] overflow-hidden bg-[#141A26] relative">
         <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-          <div class="flex items-center gap-2 bg-black/55 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-medium pointer-events-auto">
+          <div class="flex items-center gap-2 bg-black/50 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-medium pointer-events-auto">
             <span id="cameraStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="cameraStatusText">카메라 준비 중...</span>
           </div>
-          <div class="flex items-center gap-1.5 pointer-events-auto">
-            <button type="button" id="btnSwitchCameraMode" class="bg-black/55 hover:bg-black/75 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
-              <span id="cameraModeLabel">가상 카메라로 테스트</span>
-            </button>
-          </div>
+          <button type="button" id="btnSwitchCameraMode" class="pointer-events-auto bg-black/50 hover:bg-black/70 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne"></i>
+            <span id="cameraModeLabel">가상 카메라로 테스트</span>
+          </button>
         </div>
 
-        <!-- Live Viewport (4:3 ratio ideal for 4-cut frames) -->
-        <div id="previewBox" class="relative mx-auto bg-zinc-900 flex items-center justify-center overflow-hidden" style="aspect-ratio: 4 / 3; width: min(100%, calc(66vh * 1.3333));">
+        <div id="previewBox" class="relative mx-auto bg-[#0E131C] flex items-center justify-center overflow-hidden" style="aspect-ratio: 4 / 3; width: min(100%, calc(66vh * 1.3333));">
           <video id="videoPreview" autoplay playsinline muted class="w-full h-full object-cover mirror filter-none hidden"></video>
           <canvas id="demoPreviewCanvas" width="960" height="720" class="w-full h-full object-cover filter-none"></canvas>
 
-          <!-- Rule-of-thirds subtle guide -->
-          <div class="absolute inset-0 pointer-events-none opacity-20">
+          <div class="absolute inset-0 pointer-events-none opacity-20" aria-hidden="true">
             <div class="w-full h-full grid grid-cols-3 grid-rows-3">
               <div class="border-r border-b border-white/40"></div>
               <div class="border-r border-b border-white/40"></div>
@@ -174,345 +207,266 @@
             </div>
           </div>
 
-          <!-- Countdown Overlay -->
           <div id="countdownOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/25 pointer-events-none">
-            <span id="countdownShotLabel" class="px-4 py-1 rounded-full bg-black/60 text-white text-sm font-bold mb-3 tracking-wide">1 / 4 컷 촬영</span>
-            <div id="countdownNumber" class="text-8xl sm:text-9xl font-black text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">3</div>
+            <span id="countdownShotLabel" class="px-4 py-1 rounded-full bg-black/60 text-white text-sm font-bold mb-3 tracking-wide">1 / 6 컷 촬영</span>
+            <div id="countdownNumber" class="font-serif text-9xl font-extrabold text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">3</div>
           </div>
 
-          <!-- White Shutter Flash -->
           <div id="flashOverlay" class="flash-overlay absolute inset-0 bg-white z-30"></div>
         </div>
 
-        <!-- Bottom Action Bar inside Camera Card -->
-        <div class="bg-zinc-900/95 border-t border-zinc-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="border-t border-white/10 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <button type="button" id="btnToggleMirror" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold flex items-center gap-1.5 transition">
+            <button type="button" id="btnToggleMirror" class="h-11 px-4 rounded-full border border-white/20 hover:border-white/50 text-white/90 text-sm font-medium flex items-center gap-1.5 transition">
               <i data-lucide="flip-horizontal-2" class="w-4 h-4"></i>
               <span>좌우반전 ON</span>
             </button>
-            <label class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+            <label class="h-11 px-4 rounded-full border border-white/20 hover:border-white/50 text-white/90 text-sm font-medium flex items-center gap-1.5 cursor-pointer transition">
               <i data-lucide="image-plus" class="w-4 h-4"></i>
               <span>사진 불러오기</span>
               <input type="file" id="inputUploadPhotos" accept="image/*" multiple class="hidden" />
             </label>
           </div>
-
           <div class="flex items-center gap-2">
-            <button type="button" id="btnCancelShoot" class="hidden px-4 py-2.5 rounded-2xl bg-zinc-700 hover:bg-zinc-600 text-white text-sm font-bold transition">
-              중단
-            </button>
-            <button type="button" id="btnStartShoot" class="px-6 py-2.5 rounded-2xl bg-[#FF5A26] hover:bg-[#E84D1C] active:scale-[0.98] text-white text-sm sm:text-base font-extrabold shadow-md shadow-orange-950/30 flex items-center gap-2 transition">
+            <button type="button" id="btnCancelShoot" class="hidden h-12 px-5 rounded-full border border-white/30 text-white text-sm font-bold">중단</button>
+            <button type="button" id="btnStartShoot" class="h-12 px-7 rounded-full bg-white hover:bg-[#EEF1F6] text-navy text-base font-bold flex items-center gap-2 transition disabled:opacity-60">
               <i data-lucide="aperture" class="w-5 h-5"></i>
-              <span id="btnStartShootText">4컷 자동 촬영 시작</span>
+              <span id="btnStartShootText">6컷 자동 촬영 시작</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Right Panel: Settings & Captured Thumbnails -->
       <div class="lg:col-span-4 flex flex-col gap-4">
-        <!-- Captured 4 Slots -->
-        <div class="bg-white rounded-3xl p-4 border border-stone-200 shadow-sm">
+        <div class="card p-5">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
-              <i data-lucide="grid-2x2" class="w-4 h-4 text-[#FF5A26]"></i>
-              <span>촬영된 컷 (<span id="capturedCount">0</span>/6)</span>
-            </h2>
-            <button type="button" id="btnClearShots" class="text-xs font-semibold text-zinc-500 hover:text-zinc-800 transition">
-              초기화
-            </button>
+            <p class="eyebrow m-0">촬영한 컷 <span class="text-sub tracking-normal font-medium">(<span id="capturedCount">0</span>/6)</span></p>
+            <button type="button" id="btnClearShots" class="text-xs font-bold text-sub hover:text-navy">초기화</button>
           </div>
-          <div id="shotSlotsGrid" class="grid grid-cols-3 gap-2">
-            <!-- Populated by JS -->
-          </div>
-          <button type="button" id="btnGoToFrame" disabled class="mt-3.5 w-full py-3 rounded-2xl bg-zinc-900 disabled:bg-stone-200 disabled:text-stone-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+          <div id="shotSlotsGrid" class="grid grid-cols-3 gap-2"></div>
+          <button type="button" id="btnGoToFrame" disabled class="btn-primary mt-4 w-full h-12 text-base flex items-center justify-center gap-2">
             <span>사진 고르기로 이동</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <!-- Shooting Options -->
-        <div class="bg-white rounded-3xl p-4 border border-stone-200 shadow-sm space-y-4">
-          <!-- Layout (chosen in step 1) -->
+        <div class="card p-5 space-y-4">
           <div>
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">레이아웃</label>
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-200">
-              <span id="layoutBadge" class="text-xs font-extrabold text-[#D94314]">1×4 클래식</span>
-              <button type="button" id="btnChangeLayout" class="text-xs font-bold text-zinc-600 hover:text-zinc-900 underline">바꾸기</button>
+            <p class="eyebrow m-0 mb-2">레이아웃</p>
+            <div class="flex items-center justify-between gap-2 px-3.5 h-11 rounded-lg bg-navy-50">
+              <span id="layoutBadge" class="text-sm font-bold text-navy">1×4 클래식</span>
+              <button type="button" id="btnChangeLayout" class="text-xs font-bold text-sub hover:text-navy underline">바꾸기</button>
             </div>
-            <p class="text-[11px] text-zinc-500 mt-1.5">레이아웃을 바꾸면 촬영한 컷이 초기화돼요.</p>
+            <p class="text-[11px] text-sub mt-1.5 mb-0">레이아웃을 바꾸면 촬영한 컷이 초기화돼요.</p>
           </div>
-
-          <!-- Timer -->
           <div>
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">촬영 타이머</label>
+            <p class="eyebrow m-0 mb-2">촬영 타이머</p>
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-timer="3" class="timer-btn py-2 rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white text-xs font-bold transition">3초</button>
-              <button type="button" data-timer="5" class="timer-btn py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-zinc-700 text-xs font-bold transition">5초</button>
-              <button type="button" data-timer="0" class="timer-btn py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-zinc-700 text-xs font-bold transition">수동 1컷씩</button>
+              <button type="button" data-timer="3" class="timer-btn opt pill is-on h-11 text-sm font-bold">3초</button>
+              <button type="button" data-timer="5" class="timer-btn opt pill h-11 text-sm font-bold">5초</button>
+              <button type="button" data-timer="0" class="timer-btn opt pill h-11 text-sm font-bold">수동</button>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
     <!-- ==================== STEP 3: PICK 4 OF 6 ==================== -->
-    <section id="viewSelect" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <div class="lg:col-span-8 bg-white rounded-3xl p-5 border border-stone-200 shadow-sm">
-        <div class="flex items-start justify-between gap-3 mb-4">
+    <section id="viewSelect" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 card p-6">
+        <div class="flex items-start justify-between gap-3 mb-5">
           <div>
-            <h2 class="text-lg font-extrabold text-zinc-900">마음에 드는 4장을 골라 주세요</h2>
-            <p class="text-xs text-zinc-500 mt-1">누른 순서대로 1~4번 칸에 들어가요. 다시 누르면 해제돼요.</p>
+            <h2 class="font-serif text-[28px] font-extrabold m-0">마음에 드는 4장을 골라 주세요</h2>
+            <p class="text-sm text-sub mt-1.5 mb-0">누른 순서대로 1~4번 칸에 들어가요. 다시 누르면 해제돼요.</p>
           </div>
-          <span class="shrink-0 px-3 py-1.5 rounded-full bg-orange-50 text-[#D94314] text-xs font-extrabold"><span id="pickCount">0</span> / 4 선택</span>
+          <span class="shrink-0 px-4 py-2 rounded-full bg-navy-50 text-navy text-sm font-bold"><span id="pickCount">0</span> / 4 선택</span>
         </div>
         <div id="pickGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
-      <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
-        <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">완성 순서 미리보기</p>
+      <div class="lg:col-span-4 card p-6 space-y-4">
+        <p class="eyebrow m-0">완성 순서 미리보기</p>
         <div id="pickPreview"></div>
-        <button type="button" id="btnGoToFrameFromPick" disabled class="w-full py-3.5 rounded-2xl bg-[#FF5A26] hover:bg-[#E84D1C] disabled:bg-stone-200 disabled:text-stone-400 text-white text-sm font-extrabold transition">필터·프레임 고르기 →</button>
+        <button type="button" id="btnGoToFrameFromPick" disabled class="btn-primary w-full h-14 text-base">필터·프레임 고르기</button>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnPickReset" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700 transition">선택 해제</button>
-          <button type="button" id="btnPickBack" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700 transition">더 촬영하기</button>
+          <button type="button" id="btnPickReset" class="btn-ghost h-11 text-sm">선택 해제</button>
+          <button type="button" id="btnPickBack" class="btn-ghost h-11 text-sm">더 촬영하기</button>
         </div>
       </div>
     </section>
 
     <!-- ==================== STEP 4: FRAME COMPOSITING ==================== -->
-    <section id="viewStep2" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Live Composite Canvas Preview -->
-      <div class="lg:col-span-6 bg-stone-200/70 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center border border-stone-200 min-h-[420px]">
-        <canvas id="compositeCanvas" class="max-h-[70vh] w-auto max-w-full rounded-lg shadow-2xl bg-white"></canvas>
-        <p class="mt-3 text-xs text-zinc-500 font-medium">고해상도 원본 비율로 실시간 합성됩니다.</p>
+    <section id="viewStep2" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-mist rounded-[10px] p-6 flex flex-col items-center justify-center min-h-[420px]">
+        <canvas id="compositeCanvas" class="max-h-[68vh] w-auto max-w-full shadow-[0_16px_40px_rgba(30,36,51,0.18)] bg-white"></canvas>
       </div>
 
-      <!-- Frame Customization Controls -->
-      <div class="lg:col-span-6 bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-5">
-        <div class="flex items-center justify-between">
+      <div class="lg:col-span-7 card px-6 py-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
           <div>
-            <h2 class="text-base font-extrabold text-zinc-900">프레임 &amp; 문구 커스터마이징</h2>
-            <p class="text-xs text-zinc-500 mt-0.5">기본 프레임을 고르거나 직접 만든 투명 PNG 프레임을 씌워보세요.</p>
+            <h2 class="font-serif text-[28px] font-extrabold m-0">프레임과 필터를 골라 주세요</h2>
+            <p class="text-sm text-sub mt-1 mb-0">왼쪽에 완성본이 바로 보여요.</p>
           </div>
-          <button type="button" id="btnBackToShoot" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700 transition">
-            사진 다시 고르기
-          </button>
+          <button type="button" id="btnBackToShoot" class="btn-ghost h-10 px-4 text-sm shrink-0">사진 다시 고르기</button>
         </div>
 
-        <!-- Built-in Frame Swatches -->
         <div>
-          <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2.5">기본 프레임 테마</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="frameGrid">
-            <button type="button" data-frame="classic-black" class="frame-btn p-2.5 rounded-2xl border-2 border-[#FF5A26] bg-orange-50/40 text-left transition">
-              <div class="h-8 rounded-lg bg-zinc-950 border border-zinc-800 mb-1.5 flex items-center justify-end px-2">
-                <span class="text-[9px] text-white/80 font-bold tracking-widest">4CUT</span>
-              </div>
-              <span class="text-xs font-bold text-zinc-900 block">클래식 블랙</span>
-            </button>
-            <button type="button" data-frame="cream-minimal" class="frame-btn p-2.5 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white text-left transition">
-              <div class="h-8 rounded-lg bg-[#F7F3EA] border border-stone-200 mb-1.5 flex items-center justify-end px-2">
-                <span class="text-[9px] text-stone-700 font-bold tracking-widest">MINIMAL</span>
-              </div>
-              <span class="text-xs font-bold text-zinc-900 block">크림 미니멀</span>
-            </button>
-            <button type="button" data-frame="coral-booth" class="frame-btn p-2.5 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white text-left transition">
-              <div class="h-8 rounded-lg bg-[#FF5A26] mb-1.5 flex items-center justify-end px-2">
-                <span class="text-[9px] text-white font-extrabold tracking-widest">BOOTH</span>
-              </div>
-              <span class="text-xs font-bold text-zinc-900 block">코랄 팝 부스</span>
-            </button>
-            <button type="button" data-frame="pastel-lavender" class="frame-btn p-2.5 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white text-left transition">
-              <div class="h-8 rounded-lg bg-gradient-to-r from-violet-200 via-fuchsia-100 to-pink-200 mb-1.5 flex items-center justify-end px-2">
-                <span class="text-[9px] text-violet-900 font-bold tracking-widest">DREAM</span>
-              </div>
-              <span class="text-xs font-bold text-zinc-900 block">파스텔 라벤더</span>
-            </button>
-            <button type="button" data-frame="y2k-silver" class="frame-btn p-2.5 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white text-left transition">
-              <div class="h-8 rounded-lg bg-gradient-to-r from-slate-300 via-zinc-100 to-slate-300 border border-slate-300 mb-1.5 flex items-center justify-end px-2">
-                <span class="text-[9px] text-slate-800 font-mono font-bold">Y2K</span>
-              </div>
-              <span class="text-xs font-bold text-zinc-900 block">Y2K 실버 그리드</span>
-            </button>
-            <button type="button" data-frame="navy-film" class="frame-btn p-2.5 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white text-left transition">
-              <div class="h-8 rounded-lg bg-[#0F1E3A] mb-1.5 flex items-center justify-end px-2">
-                <span class="text-[9px] text-amber-300 font-mono font-bold">35MM</span>
-              </div>
-              <span class="text-xs font-bold text-zinc-900 block">딥 네이비 필름</span>
-            </button>
+          <p class="eyebrow m-0 mb-2.5">프레임</p>
+          <div class="grid grid-cols-3 gap-2.5" id="frameGrid">
+            <button type="button" data-frame="pearl-white" class="frame-btn opt is-on h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#FFFFFF"></span><span class="text-sm font-medium">화이트</span></button>
+            <button type="button" data-frame="ivory" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F4EDE0"></span><span class="text-sm font-medium">아이보리</span></button>
+            <button type="button" data-frame="champagne" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#E9DCC2"></span><span class="text-sm font-medium">샴페인</span></button>
+            <button type="button" data-frame="blush" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F2D9D6"></span><span class="text-sm font-medium">블러시 핑크</span></button>
+            <button type="button" data-frame="navy" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#1F2D4A"></span><span class="text-sm font-medium">네이비</span></button>
+            <button type="button" data-frame="black" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#161616"></span><span class="text-sm font-medium">블랙</span></button>
           </div>
         </div>
 
-        <!-- Custom PNG Frame Overlay Upload -->
-        <div class="p-3.5 rounded-2xl bg-stone-50 border border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-white border border-stone-200 flex items-center justify-center text-[#FF5A26]">
-              <i data-lucide="layers" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-zinc-900">나만의 투명 PNG 프레임 덮어쓰기</p>
-              <p id="customFrameName" class="text-[11px] text-zinc-500">적용된 커스텀 PNG 없음 (1×4: 600×1800 / 2×2: 1200×1800 권장)</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <label class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer transition">
-              PNG 불러오기
-              <input type="file" id="inputCustomFrame" accept="image/png" class="hidden" />
-            </label>
-            <button type="button" id="btnRemoveCustomFrame" class="hidden px-2.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-zinc-700 text-xs font-bold transition">
-              제거
-            </button>
-          </div>
-        </div>
-
-        <!-- Preset PNG Frames from /frames/frames.json -->
         <div id="presetFrameSection" class="hidden">
-          <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2.5">행사 전용 프레임</label>
-          <div id="presetFrameGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+          <p class="eyebrow m-0 mb-2.5">행사 전용 프레임</p>
+          <div id="presetFrameGrid" class="grid grid-cols-4 gap-2.5"></div>
         </div>
 
-        <!-- Text & Date Options -->
+        <div>
+          <p class="eyebrow m-0 mb-2.5">필터</p>
+          <div class="flex flex-wrap gap-2" id="filterButtonsStep2">
+            <button type="button" data-filter="none" class="filter-btn-2 opt pill is-on h-11 px-5 text-sm font-bold">원본</button>
+            <button type="button" data-filter="bw" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">흑백</button>
+            <button type="button" data-filter="warm" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">웜 빈티지</button>
+            <button type="button" data-filter="cool" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">쿨 톤</button>
+            <button type="button" data-filter="pink" class="filter-btn-2 opt pill h-11 px-5 text-sm font-bold">소프트 핑크</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="inputFooterText" class="block text-xs font-bold text-zinc-500 mb-1.5">하단 문구 (브랜드/행사명)</label>
-            <input type="text" id="inputFooterText" value="MY 4CUT STUDIO" maxlength="24" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold text-zinc-900 focus:outline-none focus:border-[#FF5A26]" />
+            <label for="inputFooterText" class="eyebrow block mb-2">하단 문구</label>
+            <input type="text" id="inputFooterText" value="MY 4CUT STUDIO" maxlength="24" class="field font-medium" />
           </div>
           <div class="flex flex-col justify-end">
-            <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 cursor-pointer">
-              <span class="text-xs font-bold text-zinc-800">촬영 날짜 스탬프 표시</span>
-              <input type="checkbox" id="checkShowDate" checked class="w-4 h-4 accent-[#FF5A26] rounded" />
+            <label class="flex items-center justify-between px-3.5 h-[44px] rounded-lg border-[1.5px] border-line cursor-pointer">
+              <span class="text-sm font-medium">촬영 날짜 표시</span>
+              <input type="checkbox" id="checkShowDate" checked class="w-4 h-4 accent-[#1F2D4A]" />
             </label>
           </div>
         </div>
 
-        <!-- Post-shoot Filter & Layout Quick Switch -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-stone-100">
-          <div class="flex flex-wrap gap-1.5" id="filterButtonsStep2">
-            <button type="button" data-filter="none" class="filter-btn-2 px-3 py-1.5 rounded-full text-xs font-bold bg-zinc-900 text-white transition">원본</button>
-            <button type="button" data-filter="bw" class="filter-btn-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">흑백</button>
-            <button type="button" data-filter="warm" class="filter-btn-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">웜 빈티지</button>
-            <button type="button" data-filter="cool" class="filter-btn-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">쿨 톤</button>
-            <button type="button" data-filter="pink" class="filter-btn-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">소프트 핑크</button>
+        <details class="rounded-lg border border-dashed border-line px-4 py-3">
+          <summary class="text-sm font-bold text-sub cursor-pointer">직접 만든 투명 PNG 프레임 쓰기</summary>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p id="customFrameName" class="text-xs text-sub m-0">적용된 PNG 없음 (1×4: 600×1800 / 2×2: 1200×1800)</p>
+            <div class="flex items-center gap-1.5">
+              <label class="btn-ghost h-9 px-4 text-xs flex items-center cursor-pointer">
+                PNG 불러오기
+                <input type="file" id="inputCustomFrame" accept="image/png" class="hidden" />
+              </label>
+              <button type="button" id="btnRemoveCustomFrame" class="hidden btn-ghost h-9 px-3 text-xs">제거</button>
+            </div>
           </div>
-        </div>
+        </details>
 
-        <!-- Primary Action to Step 3 -->
-        <button type="button" id="btnGenerateQR" class="w-full py-3.5 rounded-2xl bg-[#FF5A26] hover:bg-[#E84D1C] active:scale-[0.99] text-white text-sm sm:text-base font-extrabold shadow-md flex items-center justify-center gap-2 transition">
+        <button type="button" id="btnGenerateQR" class="btn-primary w-full h-14 text-lg flex items-center justify-center gap-2">
           <i data-lucide="qr-code" class="w-5 h-5"></i>
-          <span>완성 및 QR 코드 생성하기</span>
+          <span>완성하고 QR 받기</span>
         </button>
       </div>
     </section>
 
     <!-- ==================== STEP 5: QR CODE & EXPORT ==================== -->
-    <section id="viewStep3" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Final Image Display -->
-      <div class="lg:col-span-6 bg-stone-200/70 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center border border-stone-200">
-        <img id="finalResultImg" alt="완성된 인생네컷 이미지" class="max-h-[68vh] w-auto max-w-full rounded-lg shadow-2xl bg-white" />
+    <section id="viewStep3" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-mist rounded-[10px] p-6 flex flex-col items-center justify-center">
+        <img id="finalResultImg" alt="완성된 네컷 사진" class="max-h-[68vh] w-auto max-w-full shadow-[0_16px_40px_rgba(30,36,51,0.18)] bg-white" />
       </div>
 
-      <!-- QR Code & Download Card -->
-      <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-sm space-y-5">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span id="qrModeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 mb-2">
-              <i data-lucide="info" class="w-3.5 h-3.5"></i> 로컬 테스트 QR 모드
-            </span>
-            <h2 class="text-xl font-extrabold text-zinc-900">QR 코드로 바로 받아가세요!</h2>
-            <p id="qrModeDescription" class="text-xs text-zinc-500 mt-1">
-              현재는 클라우드 미연동 테스트 상태입니다. <code>config.js</code> 또는 상단 <strong>QR 연동</strong>에 Supabase 정보를 입력하면 스마트폰으로 스캔 시 실제 사진이 바로 열립니다.
-            </p>
-          </div>
+      <div class="lg:col-span-7 card p-6 space-y-5">
+        <div>
+          <span id="qrModeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 mb-2">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i> 로컬 테스트 QR 모드
+          </span>
+          <h2 class="font-serif text-[30px] font-extrabold m-0">QR 코드로 사진을 받아 가세요</h2>
+          <p id="qrModeDescription" class="text-sm text-sub mt-1.5 mb-0">
+            스마트폰 카메라로 QR을 비추면 사진 저장 페이지가 열려요.
+          </p>
         </div>
 
-        <!-- QR Container -->
-        <div class="flex flex-col items-center justify-center p-6 rounded-3xl bg-stone-50 border border-stone-200">
+        <div class="flex flex-col items-center justify-center p-6 rounded-[10px] bg-pearl border border-line">
           <div id="qrLoadingState" class="hidden flex-col items-center py-10">
-            <div class="w-10 h-10 border-4 border-stone-200 border-t-[#FF5A26] rounded-full animate-spin mb-3"></div>
-            <p class="text-xs font-bold text-zinc-600">클라우드에 고화질 사진 업로드 중...</p>
+            <div class="w-10 h-10 border-4 border-line border-t-navy rounded-full animate-spin mb-3"></div>
+            <p class="text-sm font-bold text-sub m-0">사진을 올리는 중이에요...</p>
           </div>
-          <div id="qrCodeBox" class="p-4 bg-white rounded-2xl shadow-sm border border-stone-200">
-            <!-- QR Canvas / Img injected here -->
-          </div>
-          <p id="qrUrlCaption" class="mt-3 text-[11px] text-zinc-500 font-mono break-all text-center max-w-sm"></p>
+          <div id="qrCodeBox" class="p-4 bg-white rounded-lg border border-line"></div>
+          <p id="qrUrlCaption" class="mt-3 mb-0 text-[11px] text-sub font-mono break-all text-center max-w-sm"></p>
           <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <button type="button" id="btnCopyQrLink" class="px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-xs font-bold text-zinc-700 flex items-center gap-1.5 transition">
+            <button type="button" id="btnCopyQrLink" class="btn-ghost h-9 px-4 text-xs flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> 링크 복사
             </button>
-            <button type="button" id="btnOpenCloudModalFromStep3" class="px-3.5 py-2 rounded-xl bg-orange-50 border border-orange-200 hover:bg-orange-100 text-xs font-bold text-[#D94314] flex items-center gap-1.5 transition">
-              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> 실제 업로드 연동 설정
+            <button type="button" id="btnOpenCloudModalFromStep3" class="btn-ghost h-9 px-4 text-xs flex items-center gap-1.5">
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i> 업로드 설정
             </button>
           </div>
         </div>
 
-        <!-- Primary Actions -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" id="btnDownloadPng" class="py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-extrabold flex items-center justify-center gap-2 transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>PNG 이미지 바로 저장</span>
-          </button>
-          <button type="button" id="btnNewSession" class="py-3.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-zinc-800 text-sm font-bold flex items-center justify-center gap-2 transition">
+          <button type="button" id="btnNewSession" class="btn-primary h-14 text-base flex items-center justify-center gap-2">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span>새 손님 촬영 시작</span>
           </button>
+          <button type="button" id="btnDownloadPng" class="btn-ghost h-14 text-base flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>이 기기에 저장</span>
+          </button>
         </div>
 
-        <button type="button" id="btnBackToFrame" class="w-full py-2 text-xs font-bold text-zinc-500 hover:text-zinc-800 transition">
-          ← 프레임 다시 고르기
-        </button>
+        <button type="button" id="btnBackToFrame" class="w-full py-2 text-sm font-bold text-sub hover:text-navy">← 프레임 다시 고르기</button>
       </div>
     </section>
   </main>
 
-  <!-- Cloud Upload Settings Modal -->
-  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-md w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-zinc-900 flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-[#FF5A26]"></i>
-          실제 QR 다운로드 연동 (선택)
-        </h3>
-        <button type="button" id="btnCloseCloudModal" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-zinc-500">
+        <h3 class="font-serif text-2xl font-extrabold m-0">설정</h3>
+        <button type="button" id="btnCloseCloudModal" aria-label="닫기" class="icon-btn">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <p class="text-xs text-zinc-600 leading-relaxed">
-        완성 사진을 <strong>Supabase Storage</strong>에 고화질 JPEG로 올리고, 다운로드 페이지 주소를 QR로 보여줍니다.
-        보통은 저장소의 <code>config.js</code>에 값을 넣어두면 되고, 여기 입력값은 <strong>이 기기에서만</strong> config.js보다 우선 적용됩니다.
-      </p>
+      <div>
+        <label for="inputEventName" class="eyebrow block mb-2">행사 이름</label>
+        <input type="text" id="inputEventName" maxlength="24" placeholder="예: 2027 남양고 졸업식" class="field" />
+        <p class="text-[11px] text-sub mt-1.5 mb-0">상단에 표시되고, 사진 하단 문구로도 쓰여요. 이 기기에 저장돼요.</p>
+      </div>
 
-      <div id="cloudStatusBox" class="px-3 py-2 rounded-xl text-[11px] font-bold"></div>
+      <hr class="border-line" />
 
+      <div>
+        <p class="eyebrow m-0 mb-1">QR 업로드 (Supabase)</p>
+        <p class="text-xs text-sub leading-relaxed m-0">보통은 <code>config.js</code>의 값이 쓰여요. 여기 입력하면 <strong>이 기기에서만</strong> 우선 적용돼요.</p>
+      </div>
+      <div id="cloudStatusBox" class="px-3 py-2 rounded-lg text-[11px] font-bold"></div>
       <div class="space-y-3">
         <div>
-          <label for="inputSbUrl" class="block text-xs font-bold text-zinc-700 mb-1">Supabase Project URL</label>
-          <input type="url" id="inputSbUrl" placeholder="https://xxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#FF5A26]" />
+          <label for="inputSbUrl" class="block text-xs font-bold text-sub mb-1">Project URL</label>
+          <input type="url" id="inputSbUrl" placeholder="https://xxxxxxxx.supabase.co" class="field" />
         </div>
         <div>
-          <label for="inputSbKey" class="block text-xs font-bold text-zinc-700 mb-1">anon public key</label>
-          <input type="password" id="inputSbKey" placeholder="eyJhbGciOi... (service_role 키 아님!)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#FF5A26]" />
+          <label for="inputSbKey" class="block text-xs font-bold text-sub mb-1">anon public key</label>
+          <input type="password" id="inputSbKey" placeholder="eyJhbGciOi... (service_role 키 아님)" class="field" />
         </div>
         <div>
-          <label for="inputSbBucket" class="block text-xs font-bold text-zinc-700 mb-1">버킷 이름</label>
-          <input type="text" id="inputSbBucket" placeholder="photobooth" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-[#FF5A26]" />
+          <label for="inputSbBucket" class="block text-xs font-bold text-sub mb-1">버킷 이름</label>
+          <input type="text" id="inputSbBucket" placeholder="photobooth" class="field" />
         </div>
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" id="btnClearCloudKey" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-600 transition">
-          기기 설정 지우기
-        </button>
-        <button type="button" id="btnSaveCloudKey" class="px-5 py-2 rounded-xl bg-[#FF5A26] hover:bg-[#E84D1C] text-white text-xs font-extrabold transition">
-          저장하기
-        </button>
+        <button type="button" id="btnClearCloudKey" class="btn-ghost h-10 px-4 text-xs">업로드 설정 지우기</button>
+        <button type="button" id="btnSaveCloudKey" class="btn-primary h-10 px-6 text-sm">저장하기</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white px-4 py-2.5 rounded-full text-xs font-bold shadow-xl"></div>
+  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-5 py-3 rounded-full text-sm font-medium shadow-xl"></div>
 
   <script>
     (() => {
@@ -541,7 +495,9 @@
         layoutChosen: false,
         isShooting: false,
         shootAbortController: null,
-        frameTheme: 'classic-black',
+        frameTheme: 'pearl-white',
+        pendingLayout: 'strip', // layout highlighted on the first screen
+        eventName: '',
         customFrameImg: null,
         customFrameName: '',
         presetFrames: [],      // entries from frames/frames.json
@@ -559,13 +515,18 @@
       // ==================== CLOUD CONFIG (config.js + per-device override) ====================
       const CFG = Object.assign({
         supabaseUrl: '', supabaseAnonKey: '', bucket: 'photobooth',
-        jpegQuality: 0.9, publicBaseUrl: '', defaultFooterText: 'MY 4CUT STUDIO'
+        jpegQuality: 0.9, publicBaseUrl: '', defaultFooterText: 'MY 4CUT STUDIO',
+        eventName: '', idleResetSec: 120
       }, window.MY4CUT_CONFIG || {});
       const cloudOverride = { supabaseUrl: '', supabaseAnonKey: '', bucket: '' };
       state.footerText = CFG.defaultFooterText || state.footerText;
 
       // Load saved preferences safely
       try {
+        state.eventName = CFG.eventName || '';
+        const savedEvent = localStorage.getItem('my4cut_event');
+        if (savedEvent !== null) state.eventName = savedEvent;
+        if (state.eventName) state.footerText = state.eventName;
         const savedFooter = localStorage.getItem('my4cut_footer');
         if (savedFooter) state.footerText = savedFooter;
         const savedCloud = JSON.parse(localStorage.getItem('my4cut_cloud') || 'null');
@@ -623,7 +584,12 @@
         timerBtns: document.querySelectorAll('.timer-btn'),
         filterBtns2: document.querySelectorAll('.filter-btn-2'),
         compositeCanvas: document.getElementById('compositeCanvas'),
-        frameBtns: document.querySelectorAll('.frame-btn'),
+        frameBtns: document.querySelectorAll('[data-frame]'),
+        miniFrames: document.querySelectorAll('[data-mini-frame]'),
+        btnStartFromLayout: document.getElementById('btnStartFromLayout'),
+        eventNameLabel: document.getElementById('eventNameLabel'),
+        inputEventName: document.getElementById('inputEventName'),
+        idleTimer: document.getElementById('idleTimer'),
         inputCustomFrame: document.getElementById('inputCustomFrame'),
         customFrameName: document.getElementById('customFrameName'),
         btnRemoveCustomFrame: document.getElementById('btnRemoveCustomFrame'),
@@ -862,12 +828,7 @@
 
       function applyFilterUI() {
         const updateGroup = (btns) => {
-          btns.forEach(btn => {
-            const active = btn.dataset.filter === state.filter;
-            btn.className = active
-              ? btn.className.replace(/bg-stone-100 text-zinc-700 hover:bg-stone-200|font-semibold/g, '') + ' bg-zinc-900 text-white font-bold'
-              : btn.className.replace(/bg-zinc-900 text-white|font-bold/g, '') + ' bg-stone-100 text-zinc-700 hover:bg-stone-200 font-semibold';
-          });
+          btns.forEach(btn => btn.classList.toggle('is-on', btn.dataset.filter === state.filter));
         };
         updateGroup(els.filterBtns2);
 
@@ -923,19 +884,19 @@
         els.shotSlotsGrid.innerHTML = '';
         state.shots.forEach((shotUrl, idx) => {
           const card = document.createElement('div');
-          card.className = 'relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center';
+          card.className = 'relative rounded-md overflow-hidden border border-line bg-mist flex items-center justify-center';
           card.style.aspectRatio = `${cw} / ${ch}`;
           if (shotUrl) {
             card.innerHTML = `
               <img src="${shotUrl}" alt="${idx + 1}번 컷" class="w-full h-full object-cover" />
               <span class="absolute top-1 left-1 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
-              <button type="button" data-retake="${idx}" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/70 hover:bg-[#FF5A26] text-white text-[10px] font-bold transition">
+              <button type="button" data-retake="${idx}" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/60 hover:bg-navy text-white text-[10px] font-bold transition">
                 재촬영
               </button>
             `;
           } else {
             card.innerHTML = `
-              <div class="text-center text-stone-400">
+              <div class="text-center text-[#8A90A0]">
                 <span class="text-xs font-extrabold block">#${idx + 1}</span>
                 <span class="text-[10px]">대기 중</span>
               </div>
@@ -1051,12 +1012,12 @@
 
       // ==================== FRAME COMPOSITING ====================
       const frameThemes = {
-        'classic-black': { bg: '#141416', text: '#FFFFFF', sub: '#A1A1AA', border: '#27272A', pattern: 'none' },
-        'cream-minimal': { bg: '#F7F3EA', text: '#272522', sub: '#78716C', border: '#E7E0D2', pattern: 'none' },
-        'coral-booth': { bg: '#FF5A26', text: '#FFFFFF', sub: '#FFE4D6', border: '#E64917', pattern: 'dots' },
-        'pastel-lavender': { bg: 'linear-lavender', text: '#4C1D95', sub: '#7C3AED', border: '#DDD6FE', pattern: 'stars' },
-        'y2k-silver': { bg: 'linear-silver', text: '#1E293B', sub: '#475569', border: '#CBD5E1', pattern: 'grid' },
-        'navy-film': { bg: '#0F1E3A', text: '#FDE68A', sub: '#93C5FD', border: '#1E3A5F', pattern: 'film' }
+        'pearl-white': { bg: '#FFFFFF', text: '#1E2433', sub: '#7A8090', border: '#E3E1DC', pattern: 'none' },
+        'ivory': { bg: '#F4EDE0', text: '#3A3127', sub: '#7D705E', border: '#E4D9C5', pattern: 'none' },
+        'champagne': { bg: '#E9DCC2', text: '#3A3127', sub: '#6E5F46', border: '#D9C9A8', pattern: 'none' },
+        'blush': { bg: '#F2D9D6', text: '#5A2E35', sub: '#8E5F64', border: '#E6C4C0', pattern: 'none' },
+        'navy': { bg: '#1F2D4A', text: '#FFFFFF', sub: '#B8C2D6', border: '#2A3B5E', pattern: 'none' },
+        'black': { bg: '#161616', text: '#FFFFFF', sub: '#A3A3A3', border: '#2A2A2A', pattern: 'none' }
       };
 
       function loadImage(src) {
@@ -1069,6 +1030,7 @@
       }
 
       async function renderCompositeCanvas() {
+        try { await document.fonts.load('800 48px "Nanum Myeongjo"'); } catch (_) {}
         const canvas = els.compositeCanvas;
         const ctx = canvas.getContext('2d');
         const isStrip = state.layout === 'strip';
@@ -1079,7 +1041,7 @@
         canvas.width = W;
         canvas.height = H;
 
-        const theme = frameThemes[state.frameTheme] || frameThemes['classic-black'];
+        const theme = frameThemes[state.frameTheme] || frameThemes['pearl-white'];
 
         // 1. Background fill
         if (theme.bg === 'linear-lavender') {
@@ -1188,14 +1150,14 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = theme.text;
-        ctx.font = `800 ${isStrip ? 34 : 48}px Inter, "Noto Sans KR", sans-serif`;
+        ctx.font = `800 ${isStrip ? 34 : 48}px "Nanum Myeongjo", "Noto Sans KR", serif`;
         ctx.fillText((state.footerText || 'MY 4CUT STUDIO').toUpperCase(), W / 2, footerCenterY - (state.showDate ? 16 : 0));
 
         if (state.showDate) {
           const now = new Date();
           const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
           ctx.fillStyle = theme.sub;
-          ctx.font = `600 ${isStrip ? 20 : 26}px Inter, monospace`;
+          ctx.font = `500 ${isStrip ? 20 : 26}px "Noto Sans KR", sans-serif`;
           ctx.fillText(dateStr, W / 2, footerCenterY + (isStrip ? 24 : 34));
         }
         ctx.restore();
@@ -1263,9 +1225,9 @@
 
           const downloadUrl = buildDownloadPageUrl(objectPath, cloud);
           state.qrLink = downloadUrl;
-          els.qrModeBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 mb-2';
+          els.qrModeBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-navy-50 text-navy mb-2';
           els.qrModeBadge.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 클라우드 업로드 완료';
-          els.qrModeDescription.textContent = '스마트폰 카메라로 아래 QR 코드를 스캔하면 방금 찍은 인생네컷 사진을 바로 저장할 수 있어요.';
+          els.qrModeDescription.textContent = '스마트폰 카메라로 아래 QR 코드를 스캔하면 방금 찍은 네컷 사진을 바로 저장할 수 있어요.';
           renderQrMatrix(downloadUrl);
           showToast(`업로드 완료 (${Math.round(blob.size / 1024)}KB) · QR 생성!`);
         } catch (err) {
@@ -1346,6 +1308,8 @@
           if (m) q += '&s=' + m[1];
         }
         if (cloud.bucket !== (CFG.bucket || 'photobooth')) q += '&b=' + encodeURIComponent(cloud.bucket);
+        // Event name set on this device only (config.js eventName is read by download.html itself)
+        if (state.eventName && state.eventName !== (CFG.eventName || '')) q += '&e=' + encodeURIComponent(state.eventName);
         u.search = q;
         return u.toString();
       }
@@ -1387,14 +1351,12 @@
           btn.type = 'button';
           btn.dataset.preset = String(idx);
           const active = state.presetFrameIdx === idx;
-          btn.className = 'p-1.5 rounded-2xl text-left transition ' + (active
-            ? 'border-2 border-[#FF5A26] bg-orange-50/40'
-            : 'border border-stone-200 hover:border-stone-400 bg-white');
+          btn.className = 'opt p-1.5 text-left' + (active ? ' is-on' : '');
           btn.innerHTML = `
-            <div class="h-16 rounded-lg bg-stone-100 mb-1 flex items-center justify-center overflow-hidden">
-              ${thumb ? `<img src="frames/${escapeHtml(thumb)}" alt="" class="h-full w-auto object-contain" loading="lazy" />` : '<span class="text-[10px] text-zinc-400 font-bold">없음</span>'}
+            <div class="h-16 rounded bg-mist mb-1 flex items-center justify-center overflow-hidden">
+              ${thumb ? `<img src="frames/${escapeHtml(thumb)}" alt="" class="h-full w-auto object-contain" loading="lazy" />` : '<span class="text-[10px] text-sub font-bold">없음</span>'}
             </div>
-            <span class="text-[11px] font-bold text-zinc-900 block truncate">${escapeHtml(label)}</span>`;
+            <span class="text-[11px] font-bold text-ink block truncate">${escapeHtml(label)}</span>`;
           els.presetFrameGrid.appendChild(btn);
         };
         mk(-1, '사용 안 함', null);
@@ -1443,18 +1405,21 @@
         state.picked = state.picked.filter(i => state.shots[i]);
 
         els.pickGrid.innerHTML = '';
+        // 3 columns x 2 rows must fit on a landscape tablet without scrolling
+        els.pickGrid.style.maxWidth = `max(320px, calc((100vh - 300px) / 2 * ${cw / ch} * 3 + 24px))`;
+        els.pickGrid.style.marginInline = 'auto';
         state.shots.forEach((url, idx) => {
           if (!url) return;
           const order = state.picked.indexOf(idx);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.pick = String(idx);
-          btn.className = 'relative rounded-2xl overflow-hidden transition active:scale-[0.98] ' +
-            (order >= 0 ? 'ring-4 ring-[#FF5A26]' : 'ring-1 ring-stone-200 hover:ring-stone-400');
+          btn.className = 'relative rounded-md overflow-hidden transition active:scale-[0.98] ' +
+            (order >= 0 ? 'ring-4 ring-navy' : 'ring-1 ring-line hover:ring-[#B9BEC9]');
           btn.style.aspectRatio = `${cw} / ${ch}`;
           btn.innerHTML = `<img src="${url}" alt="${idx + 1}번 컷" class="w-full h-full object-cover" />` +
             (order >= 0
-              ? `<span class="absolute top-2 left-2 w-8 h-8 rounded-full bg-[#FF5A26] text-white text-sm font-extrabold flex items-center justify-center shadow">${order + 1}</span>`
+              ? `<span class="absolute top-2 left-2 w-8 h-8 rounded-full bg-navy text-white text-sm font-extrabold flex items-center justify-center shadow">${order + 1}</span>`
               : '<span class="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/35 border-2 border-white/80"></span>');
           els.pickGrid.appendChild(btn);
         });
@@ -1463,12 +1428,12 @@
         els.btnGoToFrameFromPick.disabled = state.picked.length !== PICK_COUNT;
 
         // Mini preview of the final slot order
-        els.pickPreview.className = 'grid gap-1.5 mx-auto bg-zinc-900 p-2 rounded-lg ' +
+        els.pickPreview.className = 'grid gap-1.5 mx-auto bg-white border border-line p-2 shadow-sm ' +
           (state.layout === 'strip' ? 'grid-cols-1 w-36' : 'grid-cols-2 w-48');
         els.pickPreview.innerHTML = '';
         for (let i = 0; i < PICK_COUNT; i++) {
           const cell = document.createElement('div');
-          cell.className = 'rounded-md overflow-hidden bg-zinc-700 flex items-center justify-center text-zinc-400 text-xs font-bold';
+          cell.className = 'overflow-hidden bg-mist flex items-center justify-center text-[#8A90A0] text-xs font-bold';
           cell.style.aspectRatio = `${cw} / ${ch}`;
           const idx = state.picked[i];
           cell.innerHTML = idx !== undefined ? `<img src="${state.shots[idx]}" class="w-full h-full object-cover" alt="" />` : String(i + 1);
@@ -1511,20 +1476,16 @@
 
         els.stepPills.forEach(pill => {
           const n = Number(pill.dataset.stepNav);
-          if (n === stepNum) {
-            pill.className = 'step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-zinc-900 text-white';
-          } else {
-            pill.className = 'step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800';
-          }
+          pill.classList.toggle('is-on', n === stepNum);
+          pill.classList.toggle('is-done', n < stepNum);
+          if (n === stepNum) pill.setAttribute('aria-current', 'step'); else pill.removeAttribute('aria-current');
         });
 
         if (stepNum === 1) {
-          els.layoutCards.forEach(c => {
-            const on = state.layoutChosen && c.dataset.layout === state.layout;
-            c.classList.toggle('border-[#FF5A26]', on);
-            c.classList.toggle('border-stone-200', !on);
-          });
+          if (state.layoutChosen) state.pendingLayout = state.layout;
+          syncLayoutCards();
         }
+        resetIdle();
         if (stepNum === 2) { applyPreviewLayout(); renderShotSlots(); }
         if (stepNum === 3) renderPickGrid();
         if (stepNum === 4) renderCompositeCanvas();
@@ -1600,9 +1561,13 @@
 
       els.btnGoToFrame.addEventListener('click', () => goToStep(3));
 
+      function syncLayoutCards() {
+        els.layoutCards.forEach(c => c.classList.toggle('is-on', c.dataset.layout === state.pendingLayout));
+      }
       els.layoutCards.forEach(card => {
-        card.addEventListener('click', () => selectLayout(card.dataset.layout));
+        card.addEventListener('click', () => { state.pendingLayout = card.dataset.layout; syncLayoutCards(); });
       });
+      els.btnStartFromLayout.addEventListener('click', () => selectLayout(state.pendingLayout));
       els.btnChangeLayout.addEventListener('click', () => goToStep(1));
 
       els.pickGrid.addEventListener('click', (e) => {
@@ -1629,9 +1594,7 @@
           state.timerSec = Number(btn.dataset.timer);
           els.timerBtns.forEach(b => {
             const active = Number(b.dataset.timer) === state.timerSec;
-            b.className = active
-              ? 'timer-btn py-2 rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white text-xs font-bold transition'
-              : 'timer-btn py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-zinc-700 text-xs font-bold transition';
+            b.classList.toggle('is-on', active);
           });
           renderShotSlots();
         });
@@ -1644,16 +1607,16 @@
         });
       });
 
+      function syncFrameUI() {
+        els.frameBtns.forEach(b => b.classList.toggle('is-on', b.dataset.frame === state.frameTheme));
+        const t = frameThemes[state.frameTheme] || frameThemes['pearl-white'];
+        els.miniFrames.forEach(m => { m.style.background = t.bg; });
+      }
       els.frameBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           state.frameTheme = btn.dataset.frame;
-          els.frameBtns.forEach(b => {
-            const active = b.dataset.frame === state.frameTheme;
-            b.className = active
-              ? 'frame-btn p-2.5 rounded-2xl border-2 border-[#FF5A26] bg-orange-50/40 text-left transition'
-              : 'frame-btn p-2.5 rounded-2xl border border-stone-200 hover:border-stone-400 bg-white text-left transition';
-          });
-          renderCompositeCanvas();
+          syncFrameUI();
+          if (state.step === 4) renderCompositeCanvas();
         });
       });
 
@@ -1711,17 +1674,45 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        showToast('인생네컷 PNG 이미지를 저장했습니다!');
+        showToast('사진을 이 기기에 저장했어요!');
       });
 
-      els.btnNewSession.addEventListener('click', () => {
+      function startNewSession(msg) {
+        if (state.shootAbortController) state.shootAbortController.abort();
+        state.uploadToken++;
         state.shots = Array(SHOT_COUNT).fill(null);
         state.picked = [];
         state.layoutChosen = false;
+        state.filter = 'none';
+        applyFilterUI();
         renderShotSlots();
         goToStep(1);
-        showToast('새 촬영을 시작할 준비가 되었습니다!');
-      });
+        showToast(msg || '새 촬영을 시작할 준비가 되었어요!');
+      }
+      els.btnNewSession.addEventListener('click', () => startNewSession());
+
+      // ==================== KIOSK IDLE RESET ====================
+      const IDLE_SEC = Math.max(0, Number(CFG.idleResetSec) || 0);
+      let idleLeft = IDLE_SEC;
+      function renderIdle() {
+        const show = IDLE_SEC > 0 && state.step >= 2;
+        els.idleTimer.classList.toggle('hidden', !show);
+        if (!show) return;
+        const m = Math.floor(idleLeft / 60), sec = idleLeft % 60;
+        els.idleTimer.textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        els.idleTimer.style.color = idleLeft <= 15 ? '#B3261E' : '';
+      }
+      function resetIdle() { idleLeft = IDLE_SEC; renderIdle(); }
+      if (IDLE_SEC > 0) {
+        ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true }));
+        setInterval(() => {
+          if (state.step === 1) return;
+          if (state.isShooting || els.btnGenerateQR.disabled) { idleLeft = IDLE_SEC; renderIdle(); return; }
+          idleLeft = Math.max(0, idleLeft - 1);
+          renderIdle();
+          if (idleLeft === 0) startNewSession('한동안 조작이 없어 처음 화면으로 돌아왔어요.');
+        }, 1000);
+      }
 
       els.btnCopyQrLink.addEventListener('click', async () => {
         if (!state.qrLink) return;
@@ -1776,6 +1767,7 @@
         els.inputSbUrl.value = cloudOverride.supabaseUrl || CFG.supabaseUrl || '';
         els.inputSbKey.value = cloudOverride.supabaseAnonKey || CFG.supabaseAnonKey || '';
         els.inputSbBucket.value = c.bucket;
+        els.inputEventName.value = state.eventName;
         renderCloudStatus();
         els.cloudModal.classList.remove('hidden');
       }
@@ -1800,6 +1792,18 @@
         cloudOverride.supabaseAnonKey = key !== (CFG.supabaseAnonKey || '') ? key : '';
         cloudOverride.bucket = bucket !== (CFG.bucket || '') ? bucket : '';
         try { localStorage.setItem('my4cut_cloud', JSON.stringify(cloudOverride)); } catch (_) {}
+        const ev = els.inputEventName.value.trim();
+        if (ev !== state.eventName) {
+          state.eventName = ev;
+          state.footerText = ev || CFG.defaultFooterText || 'MY 4CUT STUDIO';
+          els.inputFooterText.value = state.footerText;
+          try {
+            localStorage.setItem('my4cut_event', ev);
+            localStorage.setItem('my4cut_footer', state.footerText);
+          } catch (_) {}
+          renderEventName();
+          if (state.step === 4) renderCompositeCanvas();
+        }
         els.cloudModal.classList.add('hidden');
         showToast(getCloud().ready ? 'Supabase 연동 설정이 저장되었습니다!' : '로컬 테스트 모드로 설정되었습니다.');
         if (state.step === 5) prepareStep3Export();
@@ -1829,6 +1833,12 @@
 
       // ==================== INIT ====================
       if (window.lucide) lucide.createIcons();
+      function renderEventName() {
+        els.eventNameLabel.textContent = state.eventName ? '· ' + state.eventName : '';
+        els.eventNameLabel.classList.toggle('hidden', !state.eventName);
+      }
+      renderEventName();
+      syncFrameUI();
       renderShotSlots();
       goToStep(1);
       loadPresetFrames();

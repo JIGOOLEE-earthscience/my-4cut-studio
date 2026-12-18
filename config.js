@@ -18,6 +18,12 @@ window.MY4CUT_CONFIG = {
   // 비워두면 현재 페이지 주소 기준으로 자동 계산합니다(GitHub Pages에서는 비워두면 됨).
   publicBaseUrl: '',
 
-  // 기본 하단 문구 (행사명)
-  defaultFooterText: 'MY 4CUT STUDIO'
+  // 기본 하단 문구 (행사 이름이 없을 때 사진 하단에 들어감)
+  defaultFooterText: 'MY 4CUT STUDIO',
+
+  // 행사 이름: 상단과 사진 하단 문구에 표시. 탭의 [설정]에서 기기별로 바꿀 수도 있어요.
+  eventName: '',
+
+  // 아무 조작이 없을 때 처음 화면으로 돌아가는 시간(초). 0 이면 끔.
+  idleResetSec: 120
 };
