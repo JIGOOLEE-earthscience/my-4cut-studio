@@ -275,7 +275,7 @@
           </div>
 
           <div id="countdownOverlay" class="hidden absolute inset-0 z-20 pointer-events-none">
-            <span id="countdownShotLabel" class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/35 text-white/90 text-xs font-bold tracking-wide whitespace-nowrap">1 / 6 컷 촬영</span>
+            <span id="countdownShotLabel" class="absolute top-3 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full bg-black/55 text-white text-[32px] leading-none font-extrabold tracking-wide whitespace-nowrap">1/6컷</span>
             <div class="absolute bottom-3 inset-x-0 flex justify-center">
               <div id="countdownNumber" class="countdown-num font-serif text-[60px] leading-none font-extrabold text-white">3</div>
             </div>
@@ -1025,7 +1025,7 @@
       async function runCountdownAndCapture(slotIdx, signal) {
         if (state.timerSec > 0) {
           els.countdownOverlay.classList.remove('hidden');
-          els.countdownShotLabel.textContent = `${slotIdx + 1} / ${SHOT_COUNT} 컷 · ↑ 위 카메라를 봐 주세요`;
+          els.countdownShotLabel.textContent = `${slotIdx + 1}/${SHOT_COUNT}컷`;
           for (let sec = state.timerSec; sec >= 1; sec--) {
             els.countdownNumber.textContent = String(sec);
             els.countdownNumber.classList.remove('countdown-pop');
