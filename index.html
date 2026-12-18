@@ -118,10 +118,11 @@
 
       <nav id="stepNav" aria-label="진행 단계" class="flex items-end gap-2 sm:gap-3">
         <button type="button" data-step-nav="1" class="step-pill is-on"><span class="bar"></span>레이아웃</button>
-        <button type="button" data-step-nav="2" class="step-pill"><span class="bar"></span>촬영</button>
-        <button type="button" data-step-nav="3" class="step-pill"><span class="bar"></span>사진 고르기</button>
-        <button type="button" data-step-nav="4" class="step-pill"><span class="bar"></span>꾸미기</button>
-        <button type="button" data-step-nav="5" class="step-pill"><span class="bar"></span>QR 받기</button>
+        <button type="button" data-step-nav="2" class="step-pill"><span class="bar"></span>프레임</button>
+        <button type="button" data-step-nav="3" class="step-pill"><span class="bar"></span>촬영</button>
+        <button type="button" data-step-nav="4" class="step-pill"><span class="bar"></span>사진 고르기</button>
+        <button type="button" data-step-nav="5" class="step-pill"><span class="bar"></span>꾸미기</button>
+        <button type="button" data-step-nav="6" class="step-pill"><span class="bar"></span>QR 받기</button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -146,11 +147,11 @@
 
   <main class="flex-1 w-full max-w-[1240px] mx-auto px-6 py-6">
 
-    <!-- ==================== STEP 1: LAYOUT + FRAME ==================== -->
+    <!-- ==================== STEP 1: LAYOUT ==================== -->
     <section id="viewLayout" class="hidden grid-cols-1">
       <div class="text-center">
         <h1 class="font-serif text-[44px] font-extrabold tracking-tight leading-tight">오늘을 네 컷에 담다</h1>
-        <p class="mt-2 text-base text-sub">레이아웃을 고르고 촬영을 시작하세요. 프레임과 필터는 촬영 후에 골라요.</p>
+        <p class="mt-2 text-base text-sub">레이아웃을 고르세요. 프레임은 다음 단계에서 골라요.</p>
       </div>
 
       <div class="mt-10 flex flex-wrap items-center justify-center gap-8">
@@ -172,11 +173,61 @@
       </div>
 
       <div class="mt-9 flex justify-center">
-        <button type="button" id="btnStartFromLayout" class="btn-primary h-16 px-[72px] text-xl">촬영 시작하기</button>
+        <button type="button" id="btnStartFromLayout" class="btn-primary h-16 px-[72px] text-xl">프레임 고르기</button>
       </div>
     </section>
 
-    <!-- ==================== STEP 2: SHOOTING ==================== -->
+    <!-- ==================== STEP 2: FRAME ==================== -->
+    <section id="viewFrame" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-mist rounded-[10px] p-6 flex flex-col items-center justify-center min-h-[420px]">
+        <canvas id="framePreviewCanvas" class="max-h-[68vh] w-auto max-w-full shadow-[0_16px_40px_rgba(30,36,51,0.18)] bg-white"></canvas>
+      </div>
+
+      <div class="lg:col-span-7 card px-6 py-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-[28px] font-extrabold m-0">프레임을 골라 주세요</h2>
+            <p class="text-sm text-sub mt-1 mb-0">왼쪽에서 완성될 모습을 미리 볼 수 있어요.</p>
+          </div>
+          <button type="button" id="btnFrameBack" class="btn-ghost h-10 px-4 text-sm shrink-0">레이아웃 바꾸기</button>
+        </div>
+
+        <div id="presetFrameSection" class="hidden">
+          <p class="eyebrow m-0 mb-2.5">캐릭터 · 행사 프레임</p>
+          <div id="presetFrameGrid" class="grid grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div>
+          <p class="eyebrow m-0 mb-2.5">기본 컬러</p>
+          <div class="grid grid-cols-3 gap-2.5" id="frameGrid">
+            <button type="button" data-frame="pearl-white" class="frame-btn opt is-on h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#FFFFFF"></span><span class="text-sm font-medium">화이트</span></button>
+            <button type="button" data-frame="ivory" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F4EDE0"></span><span class="text-sm font-medium">아이보리</span></button>
+            <button type="button" data-frame="champagne" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#E9DCC2"></span><span class="text-sm font-medium">샴페인</span></button>
+            <button type="button" data-frame="blush" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F2D9D6"></span><span class="text-sm font-medium">블러시 핑크</span></button>
+            <button type="button" data-frame="navy" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#1F2D4A"></span><span class="text-sm font-medium">네이비</span></button>
+            <button type="button" data-frame="black" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#161616"></span><span class="text-sm font-medium">블랙</span></button>
+          </div>
+        </div>
+
+        <details class="rounded-lg border border-dashed border-line px-4 py-3">
+          <summary class="text-sm font-bold text-sub cursor-pointer">직접 만든 투명 PNG 프레임 쓰기</summary>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p id="customFrameName" class="text-xs text-sub m-0">적용된 PNG 없음 (1×4: 600×1800 / 2×2: 1200×1800)</p>
+            <div class="flex items-center gap-1.5">
+              <label class="btn-ghost h-9 px-4 text-xs flex items-center cursor-pointer">
+                PNG 불러오기
+                <input type="file" id="inputCustomFrame" accept="image/png" class="hidden" />
+              </label>
+              <button type="button" id="btnRemoveCustomFrame" class="hidden btn-ghost h-9 px-3 text-xs">제거</button>
+            </div>
+          </div>
+        </details>
+
+        <button type="button" id="btnStartShootFromFrame" class="btn-primary w-full h-16 text-xl">촬영 시작하기</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: SHOOTING ==================== -->
     <section id="viewStep1" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-8 rounded-[10px] overflow-hidden bg-[#141A26] relative">
         <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
@@ -266,6 +317,13 @@
             <p class="text-[11px] text-sub mt-1.5 mb-0">레이아웃을 바꾸면 촬영한 컷이 초기화돼요.</p>
           </div>
           <div>
+            <p class="eyebrow m-0 mb-2">프레임</p>
+            <div class="flex items-center justify-between gap-2 px-3.5 h-11 rounded-lg bg-navy-50">
+              <span id="frameBadge" class="text-sm font-bold text-navy truncate">화이트</span>
+              <button type="button" id="btnChangeFrame" class="text-xs font-bold text-sub hover:text-navy underline shrink-0">바꾸기</button>
+            </div>
+          </div>
+          <div>
             <p class="eyebrow m-0 mb-2">촬영 타이머</p>
             <div class="grid grid-cols-4 gap-2">
               <button type="button" data-timer="3" class="timer-btn opt pill is-on h-11 text-sm font-bold">3초</button>
@@ -278,7 +336,7 @@
       </div>
     </section>
 
-    <!-- ==================== STEP 3: PICK 4 OF 6 ==================== -->
+    <!-- ==================== STEP 4: PICK 4 OF 6 ==================== -->
     <section id="viewSelect" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-8 card p-6">
         <div class="flex items-start justify-between gap-3 mb-5">
@@ -293,7 +351,7 @@
       <div class="lg:col-span-4 card p-6 space-y-4">
         <p class="eyebrow m-0">완성 순서 미리보기</p>
         <div id="pickPreview"></div>
-        <button type="button" id="btnGoToFrameFromPick" disabled class="btn-primary w-full h-14 text-base">필터·프레임 고르기</button>
+        <button type="button" id="btnGoToFrameFromPick" disabled class="btn-primary w-full h-14 text-base">필터·문구 꾸미기</button>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btnPickReset" class="btn-ghost h-11 text-sm">선택 해제</button>
           <button type="button" id="btnPickBack" class="btn-ghost h-11 text-sm">더 촬영하기</button>
@@ -301,7 +359,7 @@
       </div>
     </section>
 
-    <!-- ==================== STEP 4: FRAME COMPOSITING ==================== -->
+    <!-- ==================== STEP 5: DECORATE (FILTER / TEXT) ==================== -->
     <section id="viewStep2" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-5 bg-mist rounded-[10px] p-6 flex flex-col items-center justify-center min-h-[420px]">
         <canvas id="compositeCanvas" class="max-h-[68vh] w-auto max-w-full shadow-[0_16px_40px_rgba(30,36,51,0.18)] bg-white"></canvas>
@@ -310,27 +368,10 @@
       <div class="lg:col-span-7 card px-6 py-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <h2 class="font-serif text-[28px] font-extrabold m-0">프레임과 필터를 골라 주세요</h2>
+            <h2 class="font-serif text-[28px] font-extrabold m-0">필터와 문구를 골라 주세요</h2>
             <p class="text-sm text-sub mt-1 mb-0">왼쪽에 완성본이 바로 보여요.</p>
           </div>
           <button type="button" id="btnBackToShoot" class="btn-ghost h-10 px-4 text-sm shrink-0">사진 다시 고르기</button>
-        </div>
-
-        <div>
-          <p class="eyebrow m-0 mb-2.5">프레임</p>
-          <div class="grid grid-cols-3 gap-2.5" id="frameGrid">
-            <button type="button" data-frame="pearl-white" class="frame-btn opt is-on h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#FFFFFF"></span><span class="text-sm font-medium">화이트</span></button>
-            <button type="button" data-frame="ivory" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F4EDE0"></span><span class="text-sm font-medium">아이보리</span></button>
-            <button type="button" data-frame="champagne" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#E9DCC2"></span><span class="text-sm font-medium">샴페인</span></button>
-            <button type="button" data-frame="blush" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#F2D9D6"></span><span class="text-sm font-medium">블러시 핑크</span></button>
-            <button type="button" data-frame="navy" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#1F2D4A"></span><span class="text-sm font-medium">네이비</span></button>
-            <button type="button" data-frame="black" class="frame-btn opt h-[52px] flex items-center gap-3 px-3"><span class="swatch" style="background:#161616"></span><span class="text-sm font-medium">블랙</span></button>
-          </div>
-        </div>
-
-        <div id="presetFrameSection" class="hidden">
-          <p class="eyebrow m-0 mb-2.5">행사 전용 프레임</p>
-          <div id="presetFrameGrid" class="grid grid-cols-4 gap-2.5"></div>
         </div>
 
         <div>
@@ -360,20 +401,6 @@
           </div>
         </div>
 
-        <details class="rounded-lg border border-dashed border-line px-4 py-3">
-          <summary class="text-sm font-bold text-sub cursor-pointer">직접 만든 투명 PNG 프레임 쓰기</summary>
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p id="customFrameName" class="text-xs text-sub m-0">적용된 PNG 없음 (1×4: 600×1800 / 2×2: 1200×1800)</p>
-            <div class="flex items-center gap-1.5">
-              <label class="btn-ghost h-9 px-4 text-xs flex items-center cursor-pointer">
-                PNG 불러오기
-                <input type="file" id="inputCustomFrame" accept="image/png" class="hidden" />
-              </label>
-              <button type="button" id="btnRemoveCustomFrame" class="hidden btn-ghost h-9 px-3 text-xs">제거</button>
-            </div>
-          </div>
-        </details>
-
         <button type="button" id="btnGenerateQR" class="btn-primary w-full h-14 text-lg flex items-center justify-center gap-2">
           <i data-lucide="qr-code" class="w-5 h-5"></i>
           <span>완성하고 QR 받기</span>
@@ -381,7 +408,7 @@
       </div>
     </section>
 
-    <!-- ==================== STEP 5: QR CODE & EXPORT ==================== -->
+    <!-- ==================== STEP 6: QR CODE & EXPORT ==================== -->
     <section id="viewStep3" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-5 bg-mist rounded-[10px] p-6 flex flex-col items-center justify-center">
         <img id="finalResultImg" alt="완성된 네컷 사진" class="max-h-[68vh] w-auto max-w-full shadow-[0_16px_40px_rgba(30,36,51,0.18)] bg-white" />
@@ -427,7 +454,7 @@
           </button>
         </div>
 
-        <button type="button" id="btnBackToFrame" class="w-full py-2 text-sm font-bold text-sub hover:text-navy">← 프레임 다시 고르기</button>
+        <button type="button" id="btnBackToFrame" class="w-full py-2 text-sm font-bold text-sub hover:text-navy">← 꾸미기로 돌아가기</button>
       </div>
     </section>
   </main>
@@ -557,10 +584,11 @@
       const els = {
         views: {
           1: document.getElementById('viewLayout'),
-          2: document.getElementById('viewStep1'),
-          3: document.getElementById('viewSelect'),
-          4: document.getElementById('viewStep2'),
-          5: document.getElementById('viewStep3')
+          2: document.getElementById('viewFrame'),
+          3: document.getElementById('viewStep1'),
+          4: document.getElementById('viewSelect'),
+          5: document.getElementById('viewStep2'),
+          6: document.getElementById('viewStep3')
         },
         stepPills: document.querySelectorAll('.step-pill'),
         video: document.getElementById('videoPreview'),
@@ -597,6 +625,11 @@
         filterBtns2: document.querySelectorAll('.filter-btn-2'),
         compositeCanvas: document.getElementById('compositeCanvas'),
         frameBtns: document.querySelectorAll('[data-frame]'),
+        framePreviewCanvas: document.getElementById('framePreviewCanvas'),
+        btnFrameBack: document.getElementById('btnFrameBack'),
+        btnStartShootFromFrame: document.getElementById('btnStartShootFromFrame'),
+        btnChangeFrame: document.getElementById('btnChangeFrame'),
+        frameBadge: document.getElementById('frameBadge'),
         btnStartFromLayout: document.getElementById('btnStartFromLayout'),
         eventNameLabel: document.getElementById('eventNameLabel'),
         inputEventName: document.getElementById('inputEventName'),
@@ -850,7 +883,7 @@
         };
         updateGroup(els.filterBtns2);
 
-        if (state.step === 4) renderCompositeCanvas();
+        if (state.step === 5) renderCompositeCanvas();
       }
 
       // ==================== CAPTURE LOGIC ====================
@@ -1045,8 +1078,8 @@
             }
             showToast(`${SHOT_COUNT}컷 촬영이 완료되었습니다! 마음에 드는 4장을 골라 보세요.`);
             setTimeout(() => {
-              if (state.shots.every(Boolean) && state.step === 2) {
-                goToStep(3);
+              if (state.shots.every(Boolean) && state.step === 3) {
+                goToStep(4);
               }
             }, 500);
           }
@@ -1066,12 +1099,19 @@
 
       // ==================== FRAME COMPOSITING ====================
       const frameThemes = {
-        'pearl-white': { bg: '#FFFFFF', text: '#1E2433', sub: '#7A8090', border: '#E3E1DC', pattern: 'none' },
-        'ivory': { bg: '#F4EDE0', text: '#3A3127', sub: '#7D705E', border: '#E4D9C5', pattern: 'none' },
-        'champagne': { bg: '#E9DCC2', text: '#3A3127', sub: '#6E5F46', border: '#D9C9A8', pattern: 'none' },
-        'blush': { bg: '#F2D9D6', text: '#5A2E35', sub: '#8E5F64', border: '#E6C4C0', pattern: 'none' },
-        'navy': { bg: '#1F2D4A', text: '#FFFFFF', sub: '#B8C2D6', border: '#2A3B5E', pattern: 'none' },
-        'black': { bg: '#161616', text: '#FFFFFF', sub: '#A3A3A3', border: '#2A2A2A', pattern: 'none' }
+        'pearl-white': { name: '화이트', bg: '#FFFFFF', text: '#1E2433', sub: '#7A8090' },
+        'ivory': { name: '아이보리', bg: '#F4EDE0', text: '#3A3127', sub: '#7D705E' },
+        'champagne': { name: '샴페인', bg: '#E9DCC2', text: '#3A3127', sub: '#6E5F46' },
+        'blush': { name: '블러시 핑크', bg: '#F2D9D6', text: '#5A2E35', sub: '#8E5F64' },
+        'navy': { name: '네이비', bg: '#1F2D4A', text: '#FFFFFF', sub: '#B8C2D6' },
+        'black': { name: '블랙', bg: '#161616', text: '#FFFFFF', sub: '#A3A3A3' }
+      };
+
+      // Photo slots [x, y, w, h] on the 600x1800 (strip) / 1200x1800 (grid) canvas.
+      // A frame in frames.json can bring its own "slots" if its art has different windows.
+      const DEFAULT_SLOTS = {
+        strip: [[42, 46, 516, 374], [42, 444, 516, 374], [42, 842, 516, 374], [42, 1240, 516, 374]],
+        grid: [[54, 66, 530, 720], [616, 66, 530, 720], [54, 822, 530, 720], [616, 822, 530, 720]]
       };
 
       function loadImage(src) {
@@ -1083,154 +1123,147 @@
         });
       }
 
-      async function renderCompositeCanvas() {
-        try { await document.fonts.load('800 48px "Nanum Myeongjo"'); } catch (_) {}
-        const canvas = els.compositeCanvas;
-        const ctx = canvas.getContext('2d');
-        const isStrip = state.layout === 'strip';
+      // Runs `fn` one at a time; calls that arrive meanwhile are merged into one more run.
+      function coalesce(fn) {
+        let running = false, again = false, waiters = [];
+        return () => new Promise(resolve => {
+          waiters.push(resolve);
+          if (running) { again = true; return; }
+          running = true;
+          (async () => {
+            do {
+              again = false;
+              const ws = waiters.splice(0);
+              try { await fn(); } catch (e) { console.error('[MY4CUT] render failed', e); }
+              ws.forEach(r => r());
+            } while (again);
+            running = false;
+          })();
+        });
+      }
 
-        // High-res output dimensions (standard 4-cut proportions)
+      function currentPreset() {
+        return state.presetFrameIdx >= 0 ? (state.presetFrames[state.presetFrameIdx] || null) : null;
+      }
+      function frameLabel() {
+        if (state.customFrameImg) return '내 PNG 프레임';
+        const pr = currentPreset();
+        if (pr && pr[state.layout === 'strip' ? 'strip' : 'grid']) return pr.name || '행사 프레임';
+        return (frameThemes[state.frameTheme] || frameThemes['pearl-white']).name;
+      }
+      function validSlots(arr) {
+        return Array.isArray(arr) && arr.length === 4 &&
+          arr.every(r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite)) ? arr : null;
+      }
+
+      // opts: { photos: [url|null x4], filter, placeholder, final }
+      async function drawComposite(canvas, opts) {
+        try { await document.fonts.load('800 48px "Nanum Myeongjo"'); } catch (_) {}
+        const ctx = canvas.getContext('2d');
+        const key = state.layout === 'strip' ? 'strip' : 'grid';
+        const isStrip = key === 'strip';
         const W = isStrip ? 600 : 1200;
         const H = 1800;
-        canvas.width = W;
-        canvas.height = H;
 
+        // Frame art first: it decides where the photo windows and the footer are.
+        let overlayImg = state.customFrameImg || null; // an uploaded PNG wins over a preset
+        let meta = null;
+        if (!overlayImg) {
+          const pr = currentPreset();
+          const file = pr && pr[key];
+          if (file) {
+            try { overlayImg = await getPresetImage(file); meta = pr; } catch (_) { overlayImg = null; }
+          }
+        }
+        const slots = (meta && meta.slots && validSlots(meta.slots[key])) || DEFAULT_SLOTS[key];
+        const footerCfg = (meta && meta.footer && meta.footer[key]) || null;
         const theme = frameThemes[state.frameTheme] || frameThemes['pearl-white'];
 
-        // 1. Background fill
-        if (theme.bg === 'linear-lavender') {
-          const g = ctx.createLinearGradient(0, 0, W, H);
-          g.addColorStop(0, '#EDE9FE');
-          g.addColorStop(0.5, '#FCE7F3');
-          g.addColorStop(1, '#E0E7FF');
-          ctx.fillStyle = g;
-        } else if (theme.bg === 'linear-silver') {
-          const g = ctx.createLinearGradient(0, 0, W, H);
-          g.addColorStop(0, '#E2E8F0');
-          g.addColorStop(0.5, '#F8FAFC');
-          g.addColorStop(1, '#CBD5E1');
-          ctx.fillStyle = g;
-        } else {
-          ctx.fillStyle = theme.bg;
-        }
+        // Load every photo before touching the canvas, so the drawing below is one uninterrupted pass.
+        const imgs = await Promise.all((opts.photos || []).map(u => (u ? loadImage(u).catch(() => null) : null)));
+
+        canvas.width = W;
+        canvas.height = H;
+        ctx.fillStyle = theme.bg;
         ctx.fillRect(0, 0, W, H);
 
-        // 2. Subtle theme patterns
-        ctx.save();
-        if (theme.pattern === 'grid') {
-          ctx.strokeStyle = 'rgba(100,116,139,0.16)';
-          ctx.lineWidth = 1.5;
-          for (let x = 0; x <= W; x += 40) {
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-          }
-          for (let y = 0; y <= H; y += 40) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-          }
-        } else if (theme.pattern === 'dots') {
-          ctx.fillStyle = 'rgba(255,255,255,0.14)';
-          for (let x = 24; x < W; x += 48) {
-            for (let y = 24; y < H; y += 48) {
-              ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
-            }
-          }
-        } else if (theme.pattern === 'film') {
-          ctx.fillStyle = 'rgba(255,255,255,0.12)';
-          for (let y = 30; y < H - 30; y += 64) {
-            ctx.beginPath(); ctx.roundRect(12, y, 14, 28, 4); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(W - 26, y, 14, 28, 4); ctx.fill();
-          }
-        } else if (theme.pattern === 'stars') {
-          ctx.fillStyle = 'rgba(124,58,237,0.22)';
-          ctx.font = '28px sans-serif';
-          const coords = [[36, 52], [W - 58, 56], [42, H - 90], [W - 62, H - 70]];
-          coords.forEach(([sx, sy]) => ctx.fillText('✦', sx, sy));
-        }
-        ctx.restore();
-
-        // 3. Draw 4 photos in slots
-        const slots = isStrip
-          ? [
-              { x: 42, y: 46, w: 516, h: 374 },
-              { x: 42, y: 444, w: 516, h: 374 },
-              { x: 42, y: 842, w: 516, h: 374 },
-              { x: 42, y: 1240, w: 516, h: 374 }
-            ]
-          : [
-              { x: 54, y: 66, w: 530, h: 720 },
-              { x: 616, y: 66, w: 530, h: 720 },
-              { x: 54, y: 822, w: 530, h: 720 },
-              { x: 616, y: 822, w: 530, h: 720 }
-            ];
-
         for (let i = 0; i < 4; i++) {
-          const s = slots[i];
-          const url = state.shots[state.picked[i]];
+          const [sx, sy, sw, sh] = slots[i];
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(s.x, s.y, s.w, s.h, 8);
+          ctx.roundRect(sx, sy, sw, sh, 8);
           ctx.clip();
-
-          if (url) {
-            try {
-              const img = await loadImage(url);
-              ctx.filter = getCanvasFilterString(state.filter);
-              // Cover fit
-              const imgRatio = img.width / img.height;
-              const slotRatio = s.w / s.h;
-              let dw = s.w, dh = s.h, dx = s.x, dy = s.y;
-              if (imgRatio > slotRatio) {
-                dw = s.h * imgRatio;
-                dx = s.x - (dw - s.w) / 2;
-              } else {
-                dh = s.w / imgRatio;
-                dy = s.y - (dh - s.h) / 2;
-              }
-              ctx.drawImage(img, dx, dy, dw, dh);
-              ctx.filter = 'none';
-            } catch (_) {
-              ctx.fillStyle = '#E4E4E7';
-              ctx.fillRect(s.x, s.y, s.w, s.h);
-            }
+          const img = imgs[i];
+          if (img) {
+            ctx.filter = getCanvasFilterString(opts.filter);
+            const imgRatio = img.width / img.height;
+            const slotRatio = sw / sh;
+            let dw = sw, dh = sh, dx = sx, dy = sy;
+            if (imgRatio > slotRatio) { dw = sh * imgRatio; dx = sx - (dw - sw) / 2; }
+            else { dh = sw / imgRatio; dy = sy - (dh - sh) / 2; }
+            ctx.drawImage(img, dx, dy, dw, dh);
+            ctx.filter = 'none';
           } else {
-            ctx.fillStyle = '#E4E4E7';
-            ctx.fillRect(s.x, s.y, s.w, s.h);
+            ctx.fillStyle = '#E6E8EE';
+            ctx.fillRect(sx, sy, sw, sh);
+            if (opts.placeholder) {
+              ctx.fillStyle = '#A3A9B8';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.font = `800 ${Math.round(Math.min(sw, sh) * 0.3)}px "Nanum Myeongjo", serif`;
+              ctx.fillText(String(i + 1), sx + sw / 2, sy + sh / 2);
+            }
           }
           ctx.restore();
         }
 
-        // 4. Footer Branding & Date (if no custom PNG covers it, or drawn underneath custom PNG)
-        const footerCenterY = isStrip ? 1705 : 1672;
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = theme.text;
-        ctx.font = `800 ${isStrip ? 34 : 48}px "Nanum Myeongjo", "Noto Sans KR", serif`;
-        ctx.fillText((state.footerText || 'MY 4CUT STUDIO').toUpperCase(), W / 2, footerCenterY - (state.showDate ? 16 : 0));
-
-        if (state.showDate) {
-          const now = new Date();
-          const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
-          ctx.fillStyle = theme.sub;
-          ctx.font = `500 ${isStrip ? 20 : 26}px "Noto Sans KR", sans-serif`;
-          ctx.fillText(dateStr, W / 2, footerCenterY + (isStrip ? 24 : 34));
-        }
-        ctx.restore();
-
-        // 5. Transparent PNG Overlay: uploaded custom PNG wins over a preset from /frames/
-        let overlayImg = state.customFrameImg;
-        if (!overlayImg && state.presetFrameIdx >= 0) {
-          const preset = state.presetFrames[state.presetFrameIdx];
-          const file = preset && (isStrip ? preset.strip : preset.grid);
-          if (file) {
-            try { overlayImg = await getPresetImage(file); } catch (_) { overlayImg = null; }
+        // Footer: event name + date. cfg = { y, size, maxWidth, color, sub }
+        const drawFooter = (cfg) => {
+          const baseSize = cfg.size || (isStrip ? 34 : 48);
+          const k = baseSize / (isStrip ? 34 : 48);
+          const text = (state.footerText || 'MY 4CUT STUDIO').toUpperCase();
+          const maxW = cfg.maxWidth || (W - 80);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          let size = baseSize;
+          ctx.font = `800 ${size}px "Nanum Myeongjo", "Noto Sans KR", serif`;
+          const tw = ctx.measureText(text).width;
+          if (tw > maxW) { // long event names shrink to fit instead of running off the frame
+            size = Math.max(14, Math.floor(size * maxW / tw));
+            ctx.font = `800 ${size}px "Nanum Myeongjo", "Noto Sans KR", serif`;
           }
-        }
-        if (overlayImg) {
-          ctx.drawImage(overlayImg, 0, 0, W, H);
-        }
+          ctx.fillStyle = cfg.color || theme.text;
+          ctx.fillText(text, W / 2, cfg.y - (state.showDate ? 16 * k : 0));
+          if (state.showDate) {
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+            ctx.fillStyle = cfg.sub || theme.sub;
+            ctx.font = `500 ${Math.round((isStrip ? 20 : 26) * k)}px "Noto Sans KR", sans-serif`;
+            ctx.fillText(dateStr, W / 2, cfg.y + (isStrip ? 24 : 34) * k);
+          }
+          ctx.restore();
+        };
 
-        state.finalDataUrl = canvas.toDataURL('image/png');
+        // Plain frames print the footer under the art; a frame with its own footer spot prints it on top.
+        if (!footerCfg) drawFooter({ y: isStrip ? 1705 : 1672 });
+        if (overlayImg) ctx.drawImage(overlayImg, 0, 0, W, H);
+        if (footerCfg) drawFooter(footerCfg);
+
+        if (opts.final) state.finalDataUrl = canvas.toDataURL('image/png');
       }
+
+      const renderCompositeCanvas = coalesce(async () => {
+        const photos = [0, 1, 2, 3].map(i => state.shots[state.picked[i]] || null);
+        await drawComposite(els.compositeCanvas, { photos, filter: state.filter, final: true });
+      });
+
+      // Frame picker preview: numbered placeholders, or the real picks if the guest came back to this step
+      const renderFramePreview = coalesce(async () => {
+        const have = state.picked.length === PICK_COUNT && state.picked.every(i => state.shots[i]);
+        const photos = have ? state.picked.map(i => state.shots[i]) : [null, null, null, null];
+        await drawComposite(els.framePreviewCanvas, { photos, filter: have ? state.filter : 'none', placeholder: true });
+      });
 
       // ==================== QR CODE & UPLOAD ====================
       function renderQrMatrix(urlText) {
@@ -1255,7 +1288,7 @@
       async function prepareStep3Export() {
         await renderCompositeCanvas();
         els.finalResultImg.src = state.finalDataUrl;
-        goToStep(5);
+        goToStep(6);
 
         const cloud = getCloud();
         if (!cloud.ready) {
@@ -1287,7 +1320,7 @@
         } catch (err) {
           if (myToken !== state.uploadToken) return;
           console.error('[MY4CUT] upload failed', err);
-          fallbackToDemoQr(`업로드에 실패했습니다 (${escapeHtml(err && err.message ? err.message : '네트워크 오류')}). 인터넷 연결과 Supabase 설정을 확인한 뒤 상단 <strong>3. QR 저장</strong>을 다시 눌러 재시도하세요.`);
+          fallbackToDemoQr(`업로드에 실패했습니다 (${escapeHtml(err && err.message ? err.message : '네트워크 오류')}). 인터넷 연결과 Supabase 설정을 확인한 뒤 상단 <strong>QR 받기</strong>을 다시 눌러 재시도하세요.`);
         } finally {
           if (myToken === state.uploadToken) {
             els.qrLoadingState.classList.add('hidden');
@@ -1397,24 +1430,23 @@
       }
 
       function renderPresetFrameButtons() {
-        const list = state.presetFrames;
+        const key = state.layout === 'strip' ? 'strip' : 'grid';
+        const list = state.presetFrames.map((f, i) => ({ f, i })).filter(({ f }) => f[key]);
         els.presetFrameSection.classList.toggle('hidden', !list.length);
         els.presetFrameGrid.innerHTML = '';
-        const mk = (idx, label, thumb) => {
+        list.forEach(({ f, i }) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.dataset.preset = String(idx);
-          const active = state.presetFrameIdx === idx;
-          btn.className = 'opt p-1.5 text-left' + (active ? ' is-on' : '');
+          btn.dataset.preset = String(i);
+          btn.className = 'opt p-1.5 text-left';
           btn.innerHTML = `
-            <div class="h-16 rounded bg-mist mb-1 flex items-center justify-center overflow-hidden">
-              ${thumb ? `<img src="frames/${escapeHtml(thumb)}" alt="" class="h-full w-auto object-contain" loading="lazy" />` : '<span class="text-[10px] text-sub font-bold">없음</span>'}
+            <div class="h-28 rounded bg-white border border-line mb-1.5 flex items-center justify-center overflow-hidden">
+              <img src="frames/${escapeHtml(f[key])}" alt="" class="h-full w-auto object-contain" loading="lazy" />
             </div>
-            <span class="text-[11px] font-bold text-ink block truncate">${escapeHtml(label)}</span>`;
+            <span class="text-xs font-bold text-ink block truncate">${escapeHtml(f.name || `프레임 ${i + 1}`)}</span>`;
           els.presetFrameGrid.appendChild(btn);
-        };
-        mk(-1, '사용 안 함', null);
-        list.forEach((f, i) => mk(i, f.name || `프레임 ${i + 1}`, f.thumb || f.strip || f.grid));
+        });
+        syncFrameUI();
       }
 
       async function loadPresetFrames() {
@@ -1425,6 +1457,7 @@
           const list = Array.isArray(json) ? json : (json.frames || []);
           state.presetFrames = list.filter(f => f && (f.strip || f.grid));
           renderPresetFrameButtons();
+          if (state.step === 2) renderFramePreview();
         } catch (_) { /* file:// or missing frames.json — section stays hidden */ }
       }
 
@@ -1448,6 +1481,8 @@
           showToast('레이아웃이 바뀌어 촬영한 컷을 초기화했어요.');
         }
         state.layout = key;
+        const keptPreset = currentPreset();
+        if (keptPreset && !keptPreset[key]) state.presetFrameIdx = -1;
         state.layoutChosen = true;
         applyPreviewLayout();
         renderShotSlots();
@@ -1501,23 +1536,23 @@
           showToast('먼저 레이아웃을 골라 주세요.');
           return;
         }
-        if (stepNum >= 3 && state.shots.filter(Boolean).length < PICK_COUNT) {
+        if (stepNum >= 4 && state.shots.filter(Boolean).length < PICK_COUNT) {
           showToast(`먼저 ${PICK_COUNT}컷 이상 촬영해 주세요.`);
           return;
         }
-        if (stepNum >= 4) {
+        if (stepNum >= 5) {
           state.picked = state.picked.filter(i => state.shots[i]);
           if (state.picked.length !== PICK_COUNT) {
             showToast(`프레임에 넣을 사진 ${PICK_COUNT}장을 먼저 골라 주세요.`);
             return;
           }
         }
-        if (state.step === 2 && stepNum !== 2 && state.shootAbortController) {
+        if (state.step === 3 && stepNum !== 3 && state.shootAbortController) {
           state.shootAbortController.abort();
         }
 
         state.step = stepNum;
-        [1, 2, 3, 4, 5].forEach(n => {
+        [1, 2, 3, 4, 5, 6].forEach(n => {
           const el = els.views[n];
           if (n === stepNum) {
             el.classList.remove('hidden');
@@ -1535,24 +1570,26 @@
           if (n === stepNum) pill.setAttribute('aria-current', 'step'); else pill.removeAttribute('aria-current');
         });
 
-        els.cameraCue.classList.toggle('hidden', stepNum !== 2);
-        els.stepNav.style.visibility = stepNum === 2 ? 'hidden' : '';
+        // the camera cue sits where the step bars are, so the bars hide while shooting
+        els.cameraCue.classList.toggle('hidden', stepNum !== 3);
+        els.stepNav.style.visibility = stepNum === 3 ? 'hidden' : '';
 
         if (stepNum === 1) {
           if (state.layoutChosen) state.pendingLayout = state.layout;
           syncLayoutCards();
         }
         resetIdle();
-        if (stepNum === 2) { applyPreviewLayout(); renderShotSlots(); }
-        if (stepNum === 3) renderPickGrid();
-        if (stepNum === 4) renderCompositeCanvas();
+        if (stepNum === 2) { renderPresetFrameButtons(); renderFramePreview(); }
+        if (stepNum === 3) { applyPreviewLayout(); renderShotSlots(); els.frameBadge.textContent = frameLabel(); }
+        if (stepNum === 4) renderPickGrid();
+        if (stepNum === 5) renderCompositeCanvas();
       }
 
       // ==================== EVENT LISTENERS ====================
       els.stepPills.forEach(pill => {
         pill.addEventListener('click', () => {
           const target = Number(pill.dataset.stepNav);
-          if (target === 5 && state.picked.filter(i => state.shots[i]).length === PICK_COUNT) {
+          if (target === 6 && state.picked.filter(i => state.shots[i]).length === PICK_COUNT) {
             prepareStep3Export();
           } else {
             goToStep(target);
@@ -1621,7 +1658,7 @@
         showToast('촬영된 컷을 초기화했습니다.');
       });
 
-      els.btnGoToFrame.addEventListener('click', () => goToStep(3));
+      els.btnGoToFrame.addEventListener('click', () => goToStep(4));
 
       function syncLayoutCards() {
         els.layoutCards.forEach(c => c.classList.toggle('is-on', c.dataset.layout === state.pendingLayout));
@@ -1648,8 +1685,8 @@
         renderPickGrid();
       });
       els.btnPickReset.addEventListener('click', () => { state.picked = []; renderPickGrid(); });
-      els.btnPickBack.addEventListener('click', () => goToStep(2));
-      els.btnGoToFrameFromPick.addEventListener('click', () => goToStep(4));
+      els.btnPickBack.addEventListener('click', () => goToStep(3));
+      els.btnGoToFrameFromPick.addEventListener('click', () => goToStep(5));
 
       els.timerBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1670,14 +1707,41 @@
       });
 
       function syncFrameUI() {
-        els.frameBtns.forEach(b => b.classList.toggle('is-on', b.dataset.frame === state.frameTheme));
+        const custom = !!state.customFrameImg;
+        els.frameBtns.forEach(b => b.classList.toggle('is-on', !custom && state.presetFrameIdx < 0 && b.dataset.frame === state.frameTheme));
+        els.presetFrameGrid.querySelectorAll('[data-preset]').forEach(b =>
+          b.classList.toggle('is-on', !custom && Number(b.dataset.preset) === state.presetFrameIdx));
+        els.frameBadge.textContent = frameLabel();
       }
+      function clearCustomFrame() {
+        state.customFrameImg = null;
+        state.customFrameName = '';
+        els.customFrameName.textContent = '적용된 PNG 없음 (1×4: 600×1800 / 2×2: 1200×1800)';
+        els.btnRemoveCustomFrame.classList.add('hidden');
+      }
+      // Redraw whichever preview is on screen
+      function refreshCompositeViews() {
+        if (state.step === 2) renderFramePreview();
+        if (state.step === 5) renderCompositeCanvas();
+      }
+
       els.frameBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           state.frameTheme = btn.dataset.frame;
+          state.presetFrameIdx = -1;
+          clearCustomFrame();
           syncFrameUI();
-          if (state.step === 4) renderCompositeCanvas();
+          refreshCompositeViews();
         });
+      });
+
+      els.presetFrameGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-preset]');
+        if (!btn) return;
+        state.presetFrameIdx = Number(btn.dataset.preset);
+        clearCustomFrame();
+        syncFrameUI();
+        refreshCompositeViews();
       });
 
       els.inputCustomFrame.addEventListener('change', (e) => {
@@ -1690,7 +1754,8 @@
             state.customFrameName = file.name;
             els.customFrameName.textContent = `적용됨: ${file.name}`;
             els.btnRemoveCustomFrame.classList.remove('hidden');
-            renderCompositeCanvas();
+            syncFrameUI();
+            refreshCompositeViews();
             showToast('커스텀 투명 PNG 프레임이 적용되었습니다!');
           } catch (_) {
             showToast('PNG 파일을 불러오지 못했습니다.');
@@ -1701,12 +1766,14 @@
       });
 
       els.btnRemoveCustomFrame.addEventListener('click', () => {
-        state.customFrameImg = null;
-        state.customFrameName = '';
-        els.customFrameName.textContent = '적용된 커스텀 PNG 없음 (1×4: 600×1800 / 2×2: 1200×1800 권장)';
-        els.btnRemoveCustomFrame.classList.add('hidden');
-        renderCompositeCanvas();
+        clearCustomFrame();
+        syncFrameUI();
+        refreshCompositeViews();
       });
+
+      els.btnFrameBack.addEventListener('click', () => goToStep(1));
+      els.btnStartShootFromFrame.addEventListener('click', () => goToStep(3));
+      els.btnChangeFrame.addEventListener('click', () => goToStep(2));
 
       els.inputFooterText.value = state.footerText;
       els.inputFooterText.addEventListener('input', (e) => {
@@ -1720,9 +1787,9 @@
         renderCompositeCanvas();
       });
 
-      els.btnBackToShoot.addEventListener('click', () => goToStep(3));
+      els.btnBackToShoot.addEventListener('click', () => goToStep(4));
       els.btnGenerateQR.addEventListener('click', prepareStep3Export);
-      els.btnBackToFrame.addEventListener('click', () => goToStep(4));
+      els.btnBackToFrame.addEventListener('click', () => goToStep(5));
 
       els.btnDownloadPng.addEventListener('click', () => {
         if (!state.finalDataUrl) return;
@@ -1745,6 +1812,7 @@
         state.layoutChosen = false;
         state.filter = 'none';
         state.frameTheme = 'pearl-white';
+        state.presetFrameIdx = -1;
         syncFrameUI();
         applyFilterUI();
         renderShotSlots();
@@ -1756,22 +1824,22 @@
       // ==================== KIOSK IDLE RESET ====================
       const IDLE_SEC = Math.max(0, Number(CFG.idleResetSec) || 0);
       const QR_SEC = Math.max(0, Number(CFG.qrResetSec) || 0);
-      const limitFor = (step) => (step === 5 ? QR_SEC : IDLE_SEC);
+      const limitFor = (step) => (step === 6 ? QR_SEC : IDLE_SEC);
       let idleLeft = IDLE_SEC;
       function renderIdle() {
         const limit = limitFor(state.step);
         const show = limit > 0 && state.step >= 2;
         els.idleTimer.classList.toggle('hidden', !show);
-        els.qrResetHint.textContent = (show && state.step === 5) ? `${idleLeft}초 뒤 처음 화면으로 돌아가요` : '';
+        els.qrResetHint.textContent = (show && state.step === 6) ? `${idleLeft}초 뒤 처음 화면으로 돌아가요` : '';
         if (!show) return;
         const m = Math.floor(idleLeft / 60), sec = idleLeft % 60;
         els.idleTimer.textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
         els.idleTimer.style.color = idleLeft <= 10 ? '#B3261E' : '';
       }
       function resetIdle() { idleLeft = limitFor(state.step); renderIdle(); }
-      // Touches extend the time on steps 2-4; the QR screen always closes after QR_SEC
+      // Touches extend the time on steps 2-5; the QR screen always closes after QR_SEC
       ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
-        if (state.step !== 5) resetIdle();
+        if (state.step !== 6) resetIdle();
       }, { passive: true }));
       setInterval(() => {
         const limit = limitFor(state.step);
@@ -1779,14 +1847,14 @@
         if (!els.cloudModal.classList.contains('hidden')) return; // staff is in settings
         const uploading = !els.qrLoadingState.classList.contains('hidden');
         if (state.isShooting || els.btnGenerateQR.disabled || uploading) {
-          if (state.step !== 5) idleLeft = limit; // the QR countdown only pauses during upload
+          if (state.step !== 6) idleLeft = limit; // the QR countdown only pauses during upload
           renderIdle();
           return;
         }
         idleLeft = Math.max(0, idleLeft - 1);
         renderIdle();
         if (idleLeft === 0) {
-          startNewSession(state.step === 5 ? '다음 분을 위해 처음 화면으로 돌아왔어요.' : '한동안 조작이 없어 처음 화면으로 돌아왔어요.');
+          startNewSession(state.step === 6 ? '다음 분을 위해 처음 화면으로 돌아왔어요.' : '한동안 조작이 없어 처음 화면으로 돌아왔어요.');
         }
       }, 1000);
 
@@ -1878,11 +1946,11 @@
             localStorage.setItem('my4cut_footer', state.footerText);
           } catch (_) {}
           renderEventName();
-          if (state.step === 4) renderCompositeCanvas();
+          refreshCompositeViews();
         }
         els.cloudModal.classList.add('hidden');
         showToast(getCloud().ready ? 'Supabase 연동 설정이 저장되었습니다!' : '로컬 테스트 모드로 설정되었습니다.');
-        if (state.step === 5) prepareStep3Export();
+        if (state.step === 6) prepareStep3Export();
       });
 
       function atobSafe(s) {
@@ -1894,17 +1962,6 @@
         try { localStorage.removeItem('my4cut_cloud'); } catch (_) {}
         openCloudModal();
         showToast('이 기기의 연동 설정을 지웠습니다. (config.js 값은 유지)');
-      });
-
-      els.presetFrameGrid.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-preset]');
-        if (!btn) return;
-        state.presetFrameIdx = Number(btn.dataset.preset);
-        renderPresetFrameButtons();
-        if (state.customFrameImg && state.presetFrameIdx >= 0) {
-          showToast('직접 불러온 PNG가 우선 적용됩니다. 행사 프레임을 쓰려면 PNG를 제거하세요.');
-        }
-        renderCompositeCanvas();
       });
 
       // ==================== INIT ====================

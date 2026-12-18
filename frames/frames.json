@@ -1,6 +1,81 @@
 {
   "frames": [
     {
+      "name": "치이카와",
+      "strip": "chiikawa-strip.png",
+      "grid": "chiikawa-grid.png",
+      "slots": {
+        "strip": [
+          [
+            85,
+            120,
+            430,
+            302
+          ],
+          [
+            85,
+            467,
+            430,
+            302
+          ],
+          [
+            85,
+            813,
+            430,
+            302
+          ],
+          [
+            85,
+            1160,
+            430,
+            302
+          ]
+        ],
+        "grid": [
+          [
+            145,
+            253,
+            417,
+            566
+          ],
+          [
+            638,
+            253,
+            417,
+            566
+          ],
+          [
+            145,
+            906,
+            417,
+            566
+          ],
+          [
+            638,
+            906,
+            417,
+            566
+          ]
+        ]
+      },
+      "footer": {
+        "strip": {
+          "y": 1535,
+          "size": 30,
+          "maxWidth": 380,
+          "color": "#6B4A3A",
+          "sub": "#9A7B69"
+        },
+        "grid": {
+          "y": 1590,
+          "size": 40,
+          "maxWidth": 440,
+          "color": "#6B4A3A",
+          "sub": "#9A7B69"
+        }
+      }
+    },
+    {
       "name": "졸업 골드 (샘플)",
       "strip": "sample-grad-gold-strip.png",
       "grid": "sample-grad-gold-grid.png"
