@@ -76,6 +76,8 @@
     @keyframes cueBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
     .mirror { transform: scaleX(-1); }
+    /* live preview approximation of the soft look baked in at capture */
+    video.soft-look, canvas.soft-look { filter: var(--soft-filter); }
     .flash-overlay { pointer-events: none; opacity: 0; transition: opacity 0.12s ease-out; }
     .flash-overlay.active { opacity: 0.95; transition: none; }
     .filter-none { filter: none; }
@@ -221,6 +223,10 @@
               <i data-lucide="flip-horizontal-2" class="w-4 h-4"></i>
               <span>좌우반전 ON</span>
             </button>
+            <button type="button" id="btnToggleSoft" class="h-11 px-4 rounded-full border border-white/20 hover:border-white/50 text-white/90 text-sm font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>화사하게 ON</span>
+            </button>
             <label class="h-11 px-4 rounded-full border border-white/20 hover:border-white/50 text-white/90 text-sm font-medium flex items-center gap-1.5 cursor-pointer transition">
               <i data-lucide="image-plus" class="w-4 h-4"></i>
               <span>사진 불러오기</span>
@@ -261,9 +267,10 @@
           </div>
           <div>
             <p class="eyebrow m-0 mb-2">촬영 타이머</p>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-4 gap-2">
               <button type="button" data-timer="3" class="timer-btn opt pill is-on h-11 text-sm font-bold">3초</button>
               <button type="button" data-timer="5" class="timer-btn opt pill h-11 text-sm font-bold">5초</button>
+              <button type="button" data-timer="10" class="timer-btn opt pill h-11 text-sm font-bold">10초</button>
               <button type="button" data-timer="0" class="timer-btn opt pill h-11 text-sm font-bold">수동</button>
             </div>
           </div>
@@ -489,7 +496,7 @@
         mirror: true,
         soundEnabled: true,
         layout: 'strip', // 'strip' (1x4) | 'grid' (2x2)
-        timerSec: 3, // 3 | 5 | 0 (manual)
+        timerSec: 3, // 3 | 5 | 10 | 0 (manual)
         filter: 'none', // 'none' | 'bw' | 'warm' | 'cool' | 'pink'
         shots: Array(6).fill(null), // Array of dataURLs (6 takes)
         picked: [], // indexes into shots chosen for the 4 slots, in slot order
@@ -517,7 +524,7 @@
       const CFG = Object.assign({
         supabaseUrl: '', supabaseAnonKey: '', bucket: 'photobooth',
         jpegQuality: 0.9, publicBaseUrl: '', defaultFooterText: 'MY 4CUT STUDIO',
-        eventName: '', idleResetSec: 120, qrResetSec: 40, cameraCueX: 50
+        eventName: '', idleResetSec: 120, qrResetSec: 90, cameraCueX: 50, softLook: 1
       }, window.MY4CUT_CONFIG || {});
       const cloudOverride = { supabaseUrl: '', supabaseAnonKey: '', bucket: '' };
       state.footerText = CFG.defaultFooterText || state.footerText;
@@ -564,6 +571,7 @@
         countdownNumber: document.getElementById('countdownNumber'),
         flashOverlay: document.getElementById('flashOverlay'),
         btnToggleMirror: document.getElementById('btnToggleMirror'),
+        btnToggleSoft: document.getElementById('btnToggleSoft'),
         inputUploadPhotos: document.getElementById('inputUploadPhotos'),
         btnStartShoot: document.getElementById('btnStartShoot'),
         btnStartShootText: document.getElementById('btnStartShootText'),
@@ -844,6 +852,39 @@
         setTimeout(() => els.flashOverlay.classList.remove('active'), 140);
       }
 
+      // ==================== SOFT LOOK (뽀샤시) ====================
+      // Brighter, lower-contrast base plus a gentle bloom, applied when each shot is taken.
+      const SOFT_LEVEL = Math.min(2, Math.max(0, Number(CFG.softLook) || 0));
+      state.softLook = SOFT_LEVEL > 0;
+      function softBaseFilter(level) {
+        return `brightness(${(1 + 0.08 * level).toFixed(2)}) contrast(${(1 - 0.09 * level).toFixed(2)}) saturate(${(1 + 0.06 * level).toFixed(2)})`;
+      }
+      document.documentElement.style.setProperty('--soft-filter', softBaseFilter(SOFT_LEVEL || 1));
+      function applySoftLook(canvas) {
+        if (!state.softLook) return;
+        const ctx = canvas.getContext('2d');
+        if (!('filter' in ctx)) return; // very old browsers: keep the plain photo
+        const W = canvas.width, H = canvas.height, level = SOFT_LEVEL || 1;
+        const src = document.createElement('canvas');
+        src.width = W; src.height = H;
+        src.getContext('2d').drawImage(canvas, 0, 0);
+        ctx.save();
+        ctx.clearRect(0, 0, W, H);
+        ctx.filter = softBaseFilter(level);
+        ctx.drawImage(src, 0, 0);
+        // bloom: a blurred, brightened copy screened on top softens skin and highlights
+        ctx.filter = `blur(${Math.max(4, Math.round(W / 80))}px) brightness(1.12)`;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.2 * level;
+        ctx.drawImage(src, 0, 0);
+        ctx.restore();
+      }
+      function syncSoftUI() {
+        els.video.classList.toggle('soft-look', state.softLook);
+        els.demoCanvas.classList.toggle('soft-look', state.softLook);
+        els.btnToggleSoft.querySelector('span').textContent = state.softLook ? '화사하게 ON' : '화사하게 OFF';
+      }
+
       function captureSingleFrame() {
         const [capW, capH] = LAYOUTS[state.layout].cap;
         const off = document.createElement('canvas');
@@ -875,6 +916,7 @@
           ctx.drawImage(els.demoCanvas, 0, 0, off.width, off.height);
           state.demoPoseIndex = (state.demoPoseIndex + 1) % demoScenes.length;
         }
+        applySoftLook(off);
         return off.toDataURL('image/jpeg', 0.92);
       }
 
@@ -1520,6 +1562,11 @@
         }
       });
 
+      els.btnToggleSoft.addEventListener('click', () => {
+        state.softLook = !state.softLook;
+        syncSoftUI();
+      });
+
       els.btnToggleMirror.addEventListener('click', () => {
         state.mirror = !state.mirror;
         els.video.classList.toggle('mirror', state.mirror);
@@ -1860,6 +1907,7 @@
         els.eventNameLabel.classList.toggle('hidden', !state.eventName);
       }
       renderEventName();
+      syncSoftUI();
       const cueX = Number(CFG.cameraCueX);
       if (cueX >= 0 && cueX <= 100) els.cameraCue.style.left = cueX + '%';
       syncFrameUI();
