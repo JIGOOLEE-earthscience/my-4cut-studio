@@ -150,8 +150,8 @@
     <!-- ==================== STEP 1: LAYOUT ==================== -->
     <section id="viewLayout" class="hidden grid-cols-1">
       <div class="text-center">
-        <h1 class="font-serif text-[44px] font-extrabold tracking-tight leading-tight">오늘을 네 컷에 담다</h1>
-        <p class="mt-2 text-base text-sub">레이아웃을 고르세요. 프레임은 다음 단계에서 골라요.</p>
+        <h1 class="font-serif text-[48px] font-extrabold tracking-[0.06em] leading-tight">MY 4CUT</h1>
+        <p class="mt-2 text-base text-sub">레이아웃을 고르세요</p>
       </div>
 
       <div class="mt-10 flex flex-wrap items-center justify-center gap-8">
@@ -350,7 +350,9 @@
       </div>
       <div class="lg:col-span-4 card p-6 space-y-4">
         <p class="eyebrow m-0">완성 순서 미리보기</p>
-        <div id="pickPreview"></div>
+        <div id="pickPreview" class="flex justify-center">
+          <canvas id="pickPreviewCanvas" class="max-h-[48vh] w-auto max-w-full shadow-[0_12px_30px_rgba(30,36,51,0.16)] bg-white"></canvas>
+        </div>
         <button type="button" id="btnGoToFrameFromPick" disabled class="btn-primary w-full h-14 text-base">필터·문구 꾸미기</button>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btnPickReset" class="btn-ghost h-11 text-sm">선택 해제</button>
@@ -617,6 +619,7 @@
         btnChangeLayout: document.getElementById('btnChangeLayout'),
         pickGrid: document.getElementById('pickGrid'),
         pickPreview: document.getElementById('pickPreview'),
+        pickPreviewCanvas: document.getElementById('pickPreviewCanvas'),
         pickCount: document.getElementById('pickCount'),
         btnPickReset: document.getElementById('btnPickReset'),
         btnPickBack: document.getElementById('btnPickBack'),
@@ -1031,6 +1034,14 @@
         renderShotSlots();
       }
 
+      // After the 6th shot, give the last photo a moment on screen, then open the pick screen.
+      // (Retaking a single shot does not do this, so a guest can retake several in a row.)
+      function advanceToPickSoon() {
+        setTimeout(() => {
+          if (state.shots.every(Boolean) && state.step === 3 && !state.isShooting) goToStep(4);
+        }, 800);
+      }
+
       async function handleShootAction(specificSlot = null) {
         if (state.isShooting) return;
         ensureAudio();
@@ -1048,7 +1059,8 @@
           state.shots[targetIdx] = captureSingleFrame();
           renderShotSlots();
           if (state.shots.every(Boolean)) {
-            showToast(`${SHOT_COUNT}컷 촬영 완료! 사진 고르기로 이동해 보세요.`);
+            showToast(`${SHOT_COUNT}컷 촬영 완료! 사진 고르기로 이동해요.`);
+            advanceToPickSoon();
           }
           return;
         }
@@ -1077,11 +1089,7 @@
               if (i < SHOT_COUNT - 1) await sleep(650, signal);
             }
             showToast(`${SHOT_COUNT}컷 촬영이 완료되었습니다! 마음에 드는 4장을 골라 보세요.`);
-            setTimeout(() => {
-              if (state.shots.every(Boolean) && state.step === 3) {
-                goToStep(4);
-              }
-            }, 500);
+            advanceToPickSoon();
           }
         } catch (err) {
           if (err.message === 'ABORTED') {
@@ -1256,6 +1264,12 @@
       const renderCompositeCanvas = coalesce(async () => {
         const photos = [0, 1, 2, 3].map(i => state.shots[state.picked[i]] || null);
         await drawComposite(els.compositeCanvas, { photos, filter: state.filter, final: true });
+      });
+
+      // Pick screen preview: the chosen frame with the photos in the order they were tapped
+      const renderPickPreview = coalesce(async () => {
+        const photos = [0, 1, 2, 3].map(i => state.shots[state.picked[i]] || null);
+        await drawComposite(els.pickPreviewCanvas, { photos, filter: 'none', placeholder: true });
       });
 
       // Frame picker preview: numbered placeholders, or the real picks if the guest came back to this step
@@ -1516,18 +1530,7 @@
         els.pickCount.textContent = String(state.picked.length);
         els.btnGoToFrameFromPick.disabled = state.picked.length !== PICK_COUNT;
 
-        // Mini preview of the final slot order
-        els.pickPreview.className = 'grid gap-1.5 mx-auto bg-white border border-line p-2 shadow-sm ' +
-          (state.layout === 'strip' ? 'grid-cols-1 w-36' : 'grid-cols-2 w-48');
-        els.pickPreview.innerHTML = '';
-        for (let i = 0; i < PICK_COUNT; i++) {
-          const cell = document.createElement('div');
-          cell.className = 'overflow-hidden bg-mist flex items-center justify-center text-[#8A90A0] text-xs font-bold';
-          cell.style.aspectRatio = `${cw} / ${ch}`;
-          const idx = state.picked[i];
-          cell.innerHTML = idx !== undefined ? `<img src="${state.shots[idx]}" class="w-full h-full object-cover" alt="" />` : String(i + 1);
-          els.pickPreview.appendChild(cell);
-        }
+        renderPickPreview();
       }
 
       // ==================== NAVIGATION ====================
