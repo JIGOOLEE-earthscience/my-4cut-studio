@@ -2,7 +2,7 @@
 // Network-first for the app shell, so code updates on GitHub Pages show up immediately,
 // with a cached copy as fallback if the venue Wi-Fi drops briefly.
 // download.html and Supabase requests are never cached here.
-const CACHE = 'my4cut-v11';
+const CACHE = 'my4cut-v12';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
