@@ -69,6 +69,7 @@
     /* camera cue: points at the tablet's front camera above the screen */
     #cameraCue { position: fixed; top: 2px; z-index: 40; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
     #cameraCue.hidden { display: none; }
+    #cameraCue.editing { z-index: 60; } /* stays above the settings backdrop while its position is being set */
     #cameraCue .cue-arrow { width: 26px; height: 26px; color: #1F2D4A; animation: cueBob 1.2s ease-in-out infinite; }
     #cameraCue .cue-label { padding: 5px 14px; border-radius: 999px; background: #EEF1F6; color: #1F2D4A; font-size: 14px; font-weight: 700; white-space: nowrap; transition: background-color .2s, color .2s, transform .2s; }
     #cameraCue.is-live .cue-arrow { width: 32px; height: 32px; animation-duration: .6s; }
@@ -193,7 +194,7 @@
         </div>
 
         <!-- Only this middle part scrolls, so the title and the "촬영 시작하기" button stay on screen however many frames there are. -->
-        <div class="flex-1 min-h-0 overflow-y-auto -mx-2 px-2 space-y-4">
+        <div id="frameScroll" class="flex-1 min-h-0 overflow-y-auto -mx-2 px-2 space-y-4">
         <div id="presetFrameSection" class="hidden">
           <p class="eyebrow m-0 mb-2.5">캐릭터 · 행사 프레임</p>
           <div id="presetFrameGrid" class="grid grid-cols-4 gap-2.5"></div>
@@ -465,8 +466,8 @@
   </main>
 
   <!-- ==================== SETTINGS MODAL ==================== -->
-  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card max-w-md w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4 pt-20">
+    <div class="card max-w-md w-full p-6 space-y-4 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-serif text-2xl font-extrabold m-0">설정</h3>
         <button type="button" id="btnCloseCloudModal" aria-label="닫기" class="icon-btn">
@@ -478,6 +479,20 @@
         <label for="inputEventName" class="eyebrow block mb-2">행사 이름</label>
         <input type="text" id="inputEventName" maxlength="24" placeholder="예: 2027 남양고 졸업식" class="field" />
         <p class="text-[11px] text-sub mt-1.5 mb-0">상단에 표시되고, 사진 하단 문구로도 쓰여요. 이 기기에 저장돼요.</p>
+      </div>
+
+      <div>
+        <p class="eyebrow m-0 mb-1">'여기를 보세요' 위치</p>
+        <p class="text-[11px] text-sub leading-relaxed m-0">기종마다 전면 카메라 위치가 달라요. 움직이면 화면 위쪽 안내가 바로 따라 움직여요. 이 기기에 저장돼요.</p>
+        <div class="flex items-center gap-2 mt-2.5">
+          <button type="button" id="btnCueLeft" aria-label="왼쪽으로" class="btn-ghost h-11 w-11 text-base shrink-0">◀</button>
+          <input type="range" id="inputCueX" min="0" max="100" step="1" class="flex-1 h-11" style="accent-color:#1F2D4A" aria-label="안내 위치" />
+          <button type="button" id="btnCueRight" aria-label="오른쪽으로" class="btn-ghost h-11 w-11 text-base shrink-0">▶</button>
+          <span id="cueXValue" class="w-11 text-right text-sm font-bold tabular-nums">50%</span>
+        </div>
+        <div class="flex justify-end mt-1.5">
+          <button type="button" id="btnCueReset" class="btn-ghost h-9 px-3 text-xs">기본 위치로</button>
+        </div>
       </div>
 
       <hr class="border-line" />
@@ -1553,6 +1568,19 @@
       }
 
       // ==================== NAVIGATION ====================
+      // A new screen always starts at the top, even if the last one was scrolled to the bottom.
+      function scrollToTop() {
+        const go = () => {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          const fs = document.getElementById('frameScroll');
+          if (fs) fs.scrollTop = 0;
+        };
+        go();
+        requestAnimationFrame(go); // once more after the new screen has been laid out
+      }
+
       function goToStep(stepNum) {
         if (stepNum >= 2 && !state.layoutChosen) {
           showToast('먼저 레이아웃을 골라 주세요.');
@@ -1574,6 +1602,7 @@
         }
 
         state.step = stepNum;
+        scrollToTop();
         [1, 2, 3, 4, 5, 6].forEach(n => {
           const el = els.views[n];
           if (n === stepNum) {
@@ -1593,7 +1622,7 @@
         });
 
         // the camera cue sits where the step bars are, so the bars hide while shooting
-        els.cameraCue.classList.toggle('hidden', stepNum !== 3);
+        els.cameraCue.classList.toggle('hidden', stepNum !== 3 && !cueEditing);
         els.stepNav.style.visibility = stepNum === 3 ? 'hidden' : '';
 
         if (stepNum === 1) {
@@ -1928,6 +1957,17 @@
           : '미연동 · 로컬 테스트 QR 모드로 동작합니다.';
       }
 
+      let cueEditing = false;
+      function setCueEditing(on) {
+        cueEditing = on;
+        els.cameraCue.classList.toggle('editing', on);
+        els.cameraCue.classList.toggle('hidden', !on && state.step !== 3);
+      }
+      function hideCloudModal() {
+        els.cloudModal.classList.add('hidden');
+        setCueEditing(false);
+      }
+
       function openCloudModal() {
         const c = getCloud();
         els.inputSbUrl.value = cloudOverride.supabaseUrl || CFG.supabaseUrl || '';
@@ -1936,13 +1976,15 @@
         els.inputEventName.value = state.eventName;
         renderCloudStatus();
         els.cloudModal.classList.remove('hidden');
+        syncCueInput();
+        setCueEditing(true);
       }
 
       els.btnCloudSettings.addEventListener('click', openCloudModal);
       els.btnOpenCloudModalFromStep3.addEventListener('click', openCloudModal);
-      els.btnCloseCloudModal.addEventListener('click', () => els.cloudModal.classList.add('hidden'));
+      els.btnCloseCloudModal.addEventListener('click', hideCloudModal);
       els.cloudModal.addEventListener('click', (e) => {
-        if (e.target === els.cloudModal) els.cloudModal.classList.add('hidden');
+        if (e.target === els.cloudModal) hideCloudModal();
       });
 
       els.btnSaveCloudKey.addEventListener('click', () => {
@@ -1970,7 +2012,7 @@
           renderEventName();
           refreshCompositeViews();
         }
-        els.cloudModal.classList.add('hidden');
+        hideCloudModal();
         showToast(getCloud().ready ? 'Supabase 연동 설정이 저장되었습니다!' : '로컬 테스트 모드로 설정되었습니다.');
         if (state.step === 6) prepareStep3Export();
       });
@@ -1994,8 +2036,34 @@
       }
       renderEventName();
       syncSoftUI();
-      const cueX = Number(CFG.cameraCueX);
-      if (cueX >= 0 && cueX <= 100) els.cameraCue.style.left = cueX + '%';
+      // 'look here' arrow: horizontal position in % of the screen width. config.js sets the default,
+      // the settings screen sets this device's own value (front cameras sit in different spots).
+      const CUE_DEFAULT = (Number(CFG.cameraCueX) >= 0 && Number(CFG.cameraCueX) <= 100) ? Number(CFG.cameraCueX) : 50;
+      let cueX = CUE_DEFAULT;
+      try {
+        const saved = localStorage.getItem('my4cut_cueX');
+        if (saved !== null && saved !== '' && Number(saved) >= 0 && Number(saved) <= 100) cueX = Number(saved);
+      } catch (_) {}
+      function applyCueX(v, save) {
+        cueX = Math.min(100, Math.max(0, Math.round(v)));
+        els.cameraCue.style.left = cueX + '%';
+        const input = document.getElementById('inputCueX');
+        if (input) input.value = String(cueX);
+        const label = document.getElementById('cueXValue');
+        if (label) label.textContent = cueX + '%';
+        if (save) {
+          try {
+            if (cueX === CUE_DEFAULT) localStorage.removeItem('my4cut_cueX');
+            else localStorage.setItem('my4cut_cueX', String(cueX));
+          } catch (_) {}
+        }
+      }
+      function syncCueInput() { applyCueX(cueX, false); }
+      applyCueX(cueX, false);
+      document.getElementById('inputCueX').addEventListener('input', (e) => applyCueX(Number(e.target.value), true));
+      document.getElementById('btnCueLeft').addEventListener('click', () => applyCueX(cueX - 1, true));
+      document.getElementById('btnCueRight').addEventListener('click', () => applyCueX(cueX + 1, true));
+      document.getElementById('btnCueReset').addEventListener('click', () => applyCueX(CUE_DEFAULT, true));
       syncFrameUI();
       renderShotSlots();
       goToStep(1);
