@@ -80,15 +80,11 @@
 
       <!-- Step Indicator -->
       <nav aria-label="진행 단계" class="flex items-center gap-1 sm:gap-1.5 bg-stone-100 p-1 rounded-full">
-        <button type="button" data-step-nav="1" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-zinc-900 text-white">
-          1. 촬영
-        </button>
-        <button type="button" data-step-nav="2" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">
-          2. 프레임
-        </button>
-        <button type="button" data-step-nav="3" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">
-          3. QR 저장
-        </button>
+        <button type="button" data-step-nav="1" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-zinc-900 text-white">1. 레이아웃</button>
+        <button type="button" data-step-nav="2" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">2. 촬영</button>
+        <button type="button" data-step-nav="3" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">3. 사진 선택</button>
+        <button type="button" data-step-nav="4" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">4. 꾸미기</button>
+        <button type="button" data-step-nav="5" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-zinc-500 hover:text-zinc-800">5. QR 저장</button>
       </nav>
 
       <!-- Utility Controls -->
@@ -110,8 +106,38 @@
   <!-- Main Workspace -->
   <main class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5">
 
-    <!-- ==================== STEP 1: SHOOTING ==================== -->
-    <section id="viewStep1" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+    <!-- ==================== STEP 1: LAYOUT SELECT ==================== -->
+    <section id="viewLayout" class="hidden grid-cols-1 gap-5 items-start">
+      <div class="max-w-3xl w-full mx-auto text-center py-4 sm:py-8">
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900">어떤 스타일로 찍을까요?</h2>
+        <p class="text-sm text-zinc-500 mt-2">고른 레이아웃에 맞는 화면 비율로 촬영돼서, 사진이 잘리지 않아요.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-7">
+          <button type="button" data-layout="strip" class="layout-card bg-white rounded-3xl border-2 border-stone-200 hover:border-[#FF5A26] active:scale-[0.99] p-6 sm:p-8 transition shadow-sm">
+            <div class="mx-auto w-20 bg-zinc-900 rounded-md p-1.5 flex flex-col gap-1">
+              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
+              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
+              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
+              <div class="aspect-[516/374] bg-stone-300 rounded-sm"></div>
+            </div>
+            <p class="mt-5 text-lg font-extrabold text-zinc-900">1×4 클래식 스트립</p>
+            <p class="mt-1 text-xs text-zinc-500">정통 인생네컷 · 가로형 사진 4장을 세로로</p>
+          </button>
+          <button type="button" data-layout="grid" class="layout-card bg-white rounded-3xl border-2 border-stone-200 hover:border-[#FF5A26] active:scale-[0.99] p-6 sm:p-8 transition shadow-sm">
+            <div class="mx-auto w-32 bg-zinc-900 rounded-md p-1.5 grid grid-cols-2 gap-1">
+              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
+              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
+              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
+              <div class="aspect-[530/720] bg-stone-300 rounded-sm"></div>
+            </div>
+            <p class="mt-5 text-lg font-extrabold text-zinc-900">2×2 포토카드</p>
+            <p class="mt-1 text-xs text-zinc-500">세로형 사진 4장을 2×2로</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: SHOOTING ==================== -->
+    <section id="viewStep1" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
       <!-- Camera Stage -->
       <div class="lg:col-span-8 bg-zinc-950 rounded-3xl overflow-hidden shadow-lg border border-zinc-800 relative">
         <!-- Status Bar on Camera -->
@@ -129,7 +155,7 @@
         </div>
 
         <!-- Live Viewport (4:3 ratio ideal for 4-cut frames) -->
-        <div class="relative w-full aspect-[4/3] bg-zinc-900 flex items-center justify-center overflow-hidden">
+        <div id="previewBox" class="relative mx-auto bg-zinc-900 flex items-center justify-center overflow-hidden" style="aspect-ratio: 4 / 3; width: min(100%, calc(66vh * 1.3333));">
           <video id="videoPreview" autoplay playsinline muted class="w-full h-full object-cover mirror filter-none hidden"></video>
           <canvas id="demoPreviewCanvas" width="960" height="720" class="w-full h-full object-cover filter-none"></canvas>
 
@@ -191,34 +217,31 @@
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
               <i data-lucide="grid-2x2" class="w-4 h-4 text-[#FF5A26]"></i>
-              <span>촬영된 컷 (<span id="capturedCount">0</span>/4)</span>
+              <span>촬영된 컷 (<span id="capturedCount">0</span>/6)</span>
             </h2>
             <button type="button" id="btnClearShots" class="text-xs font-semibold text-zinc-500 hover:text-zinc-800 transition">
               초기화
             </button>
           </div>
-          <div id="shotSlotsGrid" class="grid grid-cols-2 gap-2.5">
+          <div id="shotSlotsGrid" class="grid grid-cols-3 gap-2">
             <!-- Populated by JS -->
           </div>
           <button type="button" id="btnGoToFrame" disabled class="mt-3.5 w-full py-3 rounded-2xl bg-zinc-900 disabled:bg-stone-200 disabled:text-stone-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
-            <span>프레임 꾸미기로 이동</span>
+            <span>사진 고르기로 이동</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
 
         <!-- Shooting Options -->
         <div class="bg-white rounded-3xl p-4 border border-stone-200 shadow-sm space-y-4">
-          <!-- Layout -->
+          <!-- Layout (chosen in step 1) -->
           <div>
             <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">레이아웃</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-layout="strip" class="layout-btn py-2.5 px-3 rounded-xl border-2 border-[#FF5A26] bg-orange-50 text-[#D94314] text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="rows-4" class="w-4 h-4"></i> 1×4 클래식
-              </button>
-              <button type="button" data-layout="grid" class="layout-btn py-2.5 px-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-zinc-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="layout-grid" class="w-4 h-4"></i> 2×2 포토카드
-              </button>
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-200">
+              <span id="layoutBadge" class="text-xs font-extrabold text-[#D94314]">1×4 클래식</span>
+              <button type="button" id="btnChangeLayout" class="text-xs font-bold text-zinc-600 hover:text-zinc-900 underline">바꾸기</button>
             </div>
+            <p class="text-[11px] text-zinc-500 mt-1.5">레이아웃을 바꾸면 촬영한 컷이 초기화돼요.</p>
           </div>
 
           <!-- Timer -->
@@ -231,22 +254,34 @@
             </div>
           </div>
 
-          <!-- Color Filter -->
-          <div>
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">실시간 필터</label>
-            <div class="flex flex-wrap gap-1.5" id="filterButtonsStep1">
-              <button type="button" data-filter="none" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-zinc-900 text-white transition">원본</button>
-              <button type="button" data-filter="bw" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">흑백</button>
-              <button type="button" data-filter="warm" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">웜 빈티지</button>
-              <button type="button" data-filter="cool" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">쿨 톤</button>
-              <button type="button" data-filter="pink" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 text-zinc-700 hover:bg-stone-200 transition">소프트 핑크</button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 2: FRAME COMPOSITING ==================== -->
+    <!-- ==================== STEP 3: PICK 4 OF 6 ==================== -->
+    <section id="viewSelect" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-8 bg-white rounded-3xl p-5 border border-stone-200 shadow-sm">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-zinc-900">마음에 드는 4장을 골라 주세요</h2>
+            <p class="text-xs text-zinc-500 mt-1">누른 순서대로 1~4번 칸에 들어가요. 다시 누르면 해제돼요.</p>
+          </div>
+          <span class="shrink-0 px-3 py-1.5 rounded-full bg-orange-50 text-[#D94314] text-xs font-extrabold"><span id="pickCount">0</span> / 4 선택</span>
+        </div>
+        <div id="pickGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+      <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
+        <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">완성 순서 미리보기</p>
+        <div id="pickPreview"></div>
+        <button type="button" id="btnGoToFrameFromPick" disabled class="w-full py-3.5 rounded-2xl bg-[#FF5A26] hover:bg-[#E84D1C] disabled:bg-stone-200 disabled:text-stone-400 text-white text-sm font-extrabold transition">필터·프레임 고르기 →</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnPickReset" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700 transition">선택 해제</button>
+          <button type="button" id="btnPickBack" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700 transition">더 촬영하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: FRAME COMPOSITING ==================== -->
     <section id="viewStep2" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Live Composite Canvas Preview -->
       <div class="lg:col-span-6 bg-stone-200/70 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center border border-stone-200 min-h-[420px]">
@@ -262,7 +297,7 @@
             <p class="text-xs text-zinc-500 mt-0.5">기본 프레임을 고르거나 직접 만든 투명 PNG 프레임을 씌워보세요.</p>
           </div>
           <button type="button" id="btnBackToShoot" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-bold text-zinc-700 transition">
-            다시 촬영
+            사진 다시 고르기
           </button>
         </div>
 
@@ -370,7 +405,7 @@
       </div>
     </section>
 
-    <!-- ==================== STEP 3: QR CODE & EXPORT ==================== -->
+    <!-- ==================== STEP 5: QR CODE & EXPORT ==================== -->
     <section id="viewStep3" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- Final Image Display -->
       <div class="lg:col-span-6 bg-stone-200/70 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center border border-stone-200">
@@ -481,6 +516,16 @@
 
   <script>
     (() => {
+      // ==================== CONSTANTS ====================
+      const SHOT_COUNT = 6; // takes per session
+      const PICK_COUNT = 4; // photos that go into the frame
+      // cap  = capture size (2x the photo slot in the frame, so nothing gets stretched)
+      // demo = size of the virtual-camera preview canvas (same aspect ratio as cap)
+      const LAYOUTS = {
+        strip: { label: '1×4 클래식', cap: [1032, 748], demo: [960, 696] },
+        grid: { label: '2×2 포토카드', cap: [1060, 1440], demo: [720, 978] }
+      };
+
       // ==================== STATE ====================
       const state = {
         step: 1,
@@ -491,7 +536,9 @@
         layout: 'strip', // 'strip' (1x4) | 'grid' (2x2)
         timerSec: 3, // 3 | 5 | 0 (manual)
         filter: 'none', // 'none' | 'bw' | 'warm' | 'cool' | 'pink'
-        shots: [null, null, null, null], // Array of dataURLs
+        shots: Array(6).fill(null), // Array of dataURLs (6 takes)
+        picked: [], // indexes into shots chosen for the 4 slots, in slot order
+        layoutChosen: false,
         isShooting: false,
         shootAbortController: null,
         frameTheme: 'classic-black',
@@ -537,9 +584,11 @@
       // ==================== DOM REFS ====================
       const els = {
         views: {
-          1: document.getElementById('viewStep1'),
-          2: document.getElementById('viewStep2'),
-          3: document.getElementById('viewStep3')
+          1: document.getElementById('viewLayout'),
+          2: document.getElementById('viewStep1'),
+          3: document.getElementById('viewSelect'),
+          4: document.getElementById('viewStep2'),
+          5: document.getElementById('viewStep3')
         },
         stepPills: document.querySelectorAll('.step-pill'),
         video: document.getElementById('videoPreview'),
@@ -561,9 +610,17 @@
         capturedCount: document.getElementById('capturedCount'),
         btnClearShots: document.getElementById('btnClearShots'),
         btnGoToFrame: document.getElementById('btnGoToFrame'),
-        layoutBtns: document.querySelectorAll('.layout-btn'),
+        layoutCards: document.querySelectorAll('.layout-card'),
+        previewBox: document.getElementById('previewBox'),
+        layoutBadge: document.getElementById('layoutBadge'),
+        btnChangeLayout: document.getElementById('btnChangeLayout'),
+        pickGrid: document.getElementById('pickGrid'),
+        pickPreview: document.getElementById('pickPreview'),
+        pickCount: document.getElementById('pickCount'),
+        btnPickReset: document.getElementById('btnPickReset'),
+        btnPickBack: document.getElementById('btnPickBack'),
+        btnGoToFrameFromPick: document.getElementById('btnGoToFrameFromPick'),
         timerBtns: document.querySelectorAll('.timer-btn'),
-        filterBtns1: document.querySelectorAll('.filter-btn'),
         filterBtns2: document.querySelectorAll('.filter-btn-2'),
         compositeCanvas: document.getElementById('compositeCanvas'),
         frameBtns: document.querySelectorAll('.frame-btn'),
@@ -804,14 +861,6 @@
       }
 
       function applyFilterUI() {
-        const cls = 'filter-' + state.filter;
-        ['filter-none', 'filter-bw', 'filter-warm', 'filter-cool', 'filter-pink'].forEach(c => {
-          els.video.classList.remove(c);
-          els.demoCanvas.classList.remove(c);
-        });
-        els.video.classList.add(cls);
-        els.demoCanvas.classList.add(cls);
-
         const updateGroup = (btns) => {
           btns.forEach(btn => {
             const active = btn.dataset.filter === state.filter;
@@ -820,10 +869,9 @@
               : btn.className.replace(/bg-zinc-900 text-white|font-bold/g, '') + ' bg-stone-100 text-zinc-700 hover:bg-stone-200 font-semibold';
           });
         };
-        updateGroup(els.filterBtns1);
         updateGroup(els.filterBtns2);
 
-        if (state.step === 2) renderCompositeCanvas();
+        if (state.step === 4) renderCompositeCanvas();
       }
 
       // ==================== CAPTURE LOGIC ====================
@@ -833,15 +881,16 @@
       }
 
       function captureSingleFrame() {
+        const [capW, capH] = LAYOUTS[state.layout].cap;
         const off = document.createElement('canvas');
-        off.width = 960;
-        off.height = 720;
+        off.width = capW;
+        off.height = capH;
         const ctx = off.getContext('2d');
 
         if (state.cameraMode === 'live' && els.video.videoWidth > 0) {
           const vw = els.video.videoWidth;
           const vh = els.video.videoHeight;
-          const targetRatio = 4 / 3;
+          const targetRatio = capW / capH;
           const videoRatio = vw / vh;
           let sx = 0, sy = 0, sw = vw, sh = vh;
           if (videoRatio > targetRatio) {
@@ -868,17 +917,19 @@
       function renderShotSlots() {
         const count = state.shots.filter(Boolean).length;
         els.capturedCount.textContent = String(count);
-        els.btnGoToFrame.disabled = count < 4;
+        els.btnGoToFrame.disabled = count < PICK_COUNT;
+        const [cw, ch] = LAYOUTS[state.layout].cap;
 
         els.shotSlotsGrid.innerHTML = '';
         state.shots.forEach((shotUrl, idx) => {
           const card = document.createElement('div');
-          card.className = 'relative aspect-[4/3] rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center group';
+          card.className = 'relative rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center';
+          card.style.aspectRatio = `${cw} / ${ch}`;
           if (shotUrl) {
             card.innerHTML = `
-              <img src="${shotUrl}" alt="${idx + 1}번 컷" class="w-full h-full object-cover filter-${state.filter}" />
-              <span class="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
-              <button type="button" data-retake="${idx}" class="absolute bottom-1.5 right-1.5 px-2 py-1 rounded-lg bg-black/70 hover:bg-[#FF5A26] text-white text-[10px] font-bold transition">
+              <img src="${shotUrl}" alt="${idx + 1}번 컷" class="w-full h-full object-cover" />
+              <span class="absolute top-1 left-1 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
+              <button type="button" data-retake="${idx}" class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/70 hover:bg-[#FF5A26] text-white text-[10px] font-bold transition">
                 재촬영
               </button>
             `;
@@ -896,9 +947,9 @@
         // Update primary shoot button label
         if (state.timerSec === 0) {
           const nextEmpty = state.shots.findIndex(s => !s);
-          els.btnStartShootText.textContent = nextEmpty === -1 ? '4컷 다시 촬영하기' : `${nextEmpty + 1}번 컷 바로 찍기`;
+          els.btnStartShootText.textContent = nextEmpty === -1 ? `${SHOT_COUNT}컷 다시 촬영하기` : `${nextEmpty + 1}번 컷 바로 찍기`;
         } else {
-          els.btnStartShootText.textContent = count === 4 ? '4컷 처음부터 다시 촬영' : '4컷 자동 촬영 시작';
+          els.btnStartShootText.textContent = count === SHOT_COUNT ? `${SHOT_COUNT}컷 처음부터 다시 촬영` : `${SHOT_COUNT}컷 자동 촬영 시작`;
         }
       }
 
@@ -917,7 +968,7 @@
       async function runCountdownAndCapture(slotIdx, signal) {
         if (state.timerSec > 0) {
           els.countdownOverlay.classList.remove('hidden');
-          els.countdownShotLabel.textContent = `${slotIdx + 1} / 4 컷 촬영`;
+          els.countdownShotLabel.textContent = `${slotIdx + 1} / ${SHOT_COUNT} 컷 촬영`;
           for (let sec = state.timerSec; sec >= 1; sec--) {
             els.countdownNumber.textContent = String(sec);
             els.countdownNumber.classList.remove('countdown-pop');
@@ -942,7 +993,8 @@
         if (state.timerSec === 0 && specificSlot === null) {
           let targetIdx = state.shots.findIndex(s => !s);
           if (targetIdx === -1) {
-            state.shots = [null, null, null, null];
+            state.shots = Array(SHOT_COUNT).fill(null);
+            state.picked = [];
             targetIdx = 0;
           }
           playShutter();
@@ -950,7 +1002,7 @@
           state.shots[targetIdx] = captureSingleFrame();
           renderShotSlots();
           if (state.shots.every(Boolean)) {
-            showToast('4컷 촬영 완료! 프레임 꾸미기로 이동해 보세요.');
+            showToast(`${SHOT_COUNT}컷 촬영 완료! 사진 고르기로 이동해 보세요.`);
           }
           return;
         }
@@ -968,18 +1020,19 @@
             showToast(`${specificSlot + 1}번 컷 재촬영 완료!`);
           } else {
             if (state.shots.every(Boolean)) {
-              state.shots = [null, null, null, null];
+              state.shots = Array(SHOT_COUNT).fill(null);
+              state.picked = [];
               renderShotSlots();
             }
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < SHOT_COUNT; i++) {
               if (state.shots[i]) continue;
               await runCountdownAndCapture(i, signal);
-              if (i < 3) await sleep(650, signal);
+              if (i < SHOT_COUNT - 1) await sleep(650, signal);
             }
-            showToast('4컷 촬영이 완료되었습니다!');
+            showToast(`${SHOT_COUNT}컷 촬영이 완료되었습니다! 마음에 드는 4장을 골라 보세요.`);
             setTimeout(() => {
-              if (state.shots.every(Boolean) && state.step === 1) {
-                goToStep(2);
+              if (state.shots.every(Boolean) && state.step === 2) {
+                goToStep(3);
               }
             }, 500);
           }
@@ -1095,7 +1148,7 @@
 
         for (let i = 0; i < 4; i++) {
           const s = slots[i];
-          const url = state.shots[i];
+          const url = state.shots[state.picked[i]];
           ctx.save();
           ctx.beginPath();
           ctx.roundRect(s.x, s.y, s.w, s.h, 8);
@@ -1186,7 +1239,7 @@
       async function prepareStep3Export() {
         await renderCompositeCanvas();
         els.finalResultImg.src = state.finalDataUrl;
-        goToStep(3);
+        goToStep(5);
 
         const cloud = getCloud();
         if (!cloud.ready) {
@@ -1359,14 +1412,93 @@
         } catch (_) { /* file:// or missing frames.json — section stays hidden */ }
       }
 
+      // ==================== LAYOUT / PICK HELPERS ====================
+      function applyPreviewLayout() {
+        const L = LAYOUTS[state.layout];
+        const [cw, ch] = L.cap;
+        els.previewBox.style.aspectRatio = `${cw} / ${ch}`;
+        els.previewBox.style.width = `min(100%, calc(66vh * ${(cw / ch).toFixed(4)}))`;
+        if (els.demoCanvas.width !== L.demo[0] || els.demoCanvas.height !== L.demo[1]) {
+          els.demoCanvas.width = L.demo[0];
+          els.demoCanvas.height = L.demo[1];
+        }
+        els.layoutBadge.textContent = L.label;
+      }
+
+      function selectLayout(key) {
+        if (key !== state.layout && state.shots.some(Boolean)) {
+          state.shots = Array(SHOT_COUNT).fill(null);
+          state.picked = [];
+          showToast('레이아웃이 바뀌어 촬영한 컷을 초기화했어요.');
+        }
+        state.layout = key;
+        state.layoutChosen = true;
+        applyPreviewLayout();
+        renderShotSlots();
+        goToStep(2);
+      }
+
+      function renderPickGrid() {
+        const [cw, ch] = LAYOUTS[state.layout].cap;
+        state.picked = state.picked.filter(i => state.shots[i]);
+
+        els.pickGrid.innerHTML = '';
+        state.shots.forEach((url, idx) => {
+          if (!url) return;
+          const order = state.picked.indexOf(idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.pick = String(idx);
+          btn.className = 'relative rounded-2xl overflow-hidden transition active:scale-[0.98] ' +
+            (order >= 0 ? 'ring-4 ring-[#FF5A26]' : 'ring-1 ring-stone-200 hover:ring-stone-400');
+          btn.style.aspectRatio = `${cw} / ${ch}`;
+          btn.innerHTML = `<img src="${url}" alt="${idx + 1}번 컷" class="w-full h-full object-cover" />` +
+            (order >= 0
+              ? `<span class="absolute top-2 left-2 w-8 h-8 rounded-full bg-[#FF5A26] text-white text-sm font-extrabold flex items-center justify-center shadow">${order + 1}</span>`
+              : '<span class="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/35 border-2 border-white/80"></span>');
+          els.pickGrid.appendChild(btn);
+        });
+
+        els.pickCount.textContent = String(state.picked.length);
+        els.btnGoToFrameFromPick.disabled = state.picked.length !== PICK_COUNT;
+
+        // Mini preview of the final slot order
+        els.pickPreview.className = 'grid gap-1.5 mx-auto bg-zinc-900 p-2 rounded-lg ' +
+          (state.layout === 'strip' ? 'grid-cols-1 w-36' : 'grid-cols-2 w-48');
+        els.pickPreview.innerHTML = '';
+        for (let i = 0; i < PICK_COUNT; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'rounded-md overflow-hidden bg-zinc-700 flex items-center justify-center text-zinc-400 text-xs font-bold';
+          cell.style.aspectRatio = `${cw} / ${ch}`;
+          const idx = state.picked[i];
+          cell.innerHTML = idx !== undefined ? `<img src="${state.shots[idx]}" class="w-full h-full object-cover" alt="" />` : String(i + 1);
+          els.pickPreview.appendChild(cell);
+        }
+      }
+
       // ==================== NAVIGATION ====================
       function goToStep(stepNum) {
-        if (stepNum > 1 && !state.shots.every(Boolean)) {
-          showToast('먼저 4컷을 모두 촬영하거나 사진을 불러와 주세요.');
+        if (stepNum >= 2 && !state.layoutChosen) {
+          showToast('먼저 레이아웃을 골라 주세요.');
           return;
         }
+        if (stepNum >= 3 && state.shots.filter(Boolean).length < PICK_COUNT) {
+          showToast(`먼저 ${PICK_COUNT}컷 이상 촬영해 주세요.`);
+          return;
+        }
+        if (stepNum >= 4) {
+          state.picked = state.picked.filter(i => state.shots[i]);
+          if (state.picked.length !== PICK_COUNT) {
+            showToast(`프레임에 넣을 사진 ${PICK_COUNT}장을 먼저 골라 주세요.`);
+            return;
+          }
+        }
+        if (state.step === 2 && stepNum !== 2 && state.shootAbortController) {
+          state.shootAbortController.abort();
+        }
+
         state.step = stepNum;
-        [1, 2, 3].forEach(n => {
+        [1, 2, 3, 4, 5].forEach(n => {
           const el = els.views[n];
           if (n === stepNum) {
             el.classList.remove('hidden');
@@ -1386,16 +1518,23 @@
           }
         });
 
-        if (stepNum === 2) {
-          renderCompositeCanvas();
+        if (stepNum === 1) {
+          els.layoutCards.forEach(c => {
+            const on = state.layoutChosen && c.dataset.layout === state.layout;
+            c.classList.toggle('border-[#FF5A26]', on);
+            c.classList.toggle('border-stone-200', !on);
+          });
         }
+        if (stepNum === 2) { applyPreviewLayout(); renderShotSlots(); }
+        if (stepNum === 3) renderPickGrid();
+        if (stepNum === 4) renderCompositeCanvas();
       }
 
       // ==================== EVENT LISTENERS ====================
       els.stepPills.forEach(pill => {
         pill.addEventListener('click', () => {
           const target = Number(pill.dataset.stepNav);
-          if (target === 3 && state.shots.every(Boolean)) {
+          if (target === 5 && state.picked.filter(i => state.shots[i]).length === PICK_COUNT) {
             prepareStep3Export();
           } else {
             goToStep(target);
@@ -1419,7 +1558,7 @@
       });
 
       els.inputUploadPhotos.addEventListener('change', (e) => {
-        const files = Array.from(e.target.files || []).slice(0, 4);
+        const files = Array.from(e.target.files || []).slice(0, SHOT_COUNT);
         if (!files.length) return;
         let loaded = 0;
         files.forEach((file, i) => {
@@ -1453,24 +1592,37 @@
       });
 
       els.btnClearShots.addEventListener('click', () => {
-        state.shots = [null, null, null, null];
+        state.shots = Array(SHOT_COUNT).fill(null);
+        state.picked = [];
         renderShotSlots();
         showToast('촬영된 컷을 초기화했습니다.');
       });
 
-      els.btnGoToFrame.addEventListener('click', () => goToStep(2));
+      els.btnGoToFrame.addEventListener('click', () => goToStep(3));
 
-      els.layoutBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.layout = btn.dataset.layout;
-          els.layoutBtns.forEach(b => {
-            const active = b.dataset.layout === state.layout;
-            b.className = active
-              ? 'layout-btn py-2.5 px-3 rounded-xl border-2 border-[#FF5A26] bg-orange-50 text-[#D94314] text-xs font-bold flex items-center justify-center gap-1.5 transition'
-              : 'layout-btn py-2.5 px-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-zinc-700 text-xs font-bold flex items-center justify-center gap-1.5 transition';
-          });
-        });
+      els.layoutCards.forEach(card => {
+        card.addEventListener('click', () => selectLayout(card.dataset.layout));
       });
+      els.btnChangeLayout.addEventListener('click', () => goToStep(1));
+
+      els.pickGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.pick);
+        const pos = state.picked.indexOf(idx);
+        if (pos >= 0) {
+          state.picked.splice(pos, 1);
+        } else if (state.picked.length >= PICK_COUNT) {
+          showToast(`${PICK_COUNT}장까지 고를 수 있어요. 바꾸려면 선택한 사진을 먼저 눌러 해제하세요.`);
+          return;
+        } else {
+          state.picked.push(idx);
+        }
+        renderPickGrid();
+      });
+      els.btnPickReset.addEventListener('click', () => { state.picked = []; renderPickGrid(); });
+      els.btnPickBack.addEventListener('click', () => goToStep(2));
+      els.btnGoToFrameFromPick.addEventListener('click', () => goToStep(4));
 
       els.timerBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1485,11 +1637,10 @@
         });
       });
 
-      [...els.filterBtns1, ...els.filterBtns2].forEach(btn => {
+      [...els.filterBtns2].forEach(btn => {
         btn.addEventListener('click', () => {
           state.filter = btn.dataset.filter;
           applyFilterUI();
-          renderShotSlots();
         });
       });
 
@@ -1546,9 +1697,9 @@
         renderCompositeCanvas();
       });
 
-      els.btnBackToShoot.addEventListener('click', () => goToStep(1));
+      els.btnBackToShoot.addEventListener('click', () => goToStep(3));
       els.btnGenerateQR.addEventListener('click', prepareStep3Export);
-      els.btnBackToFrame.addEventListener('click', () => goToStep(2));
+      els.btnBackToFrame.addEventListener('click', () => goToStep(4));
 
       els.btnDownloadPng.addEventListener('click', () => {
         if (!state.finalDataUrl) return;
@@ -1564,7 +1715,9 @@
       });
 
       els.btnNewSession.addEventListener('click', () => {
-        state.shots = [null, null, null, null];
+        state.shots = Array(SHOT_COUNT).fill(null);
+        state.picked = [];
+        state.layoutChosen = false;
         renderShotSlots();
         goToStep(1);
         showToast('새 촬영을 시작할 준비가 되었습니다!');
@@ -1649,7 +1802,7 @@
         try { localStorage.setItem('my4cut_cloud', JSON.stringify(cloudOverride)); } catch (_) {}
         els.cloudModal.classList.add('hidden');
         showToast(getCloud().ready ? 'Supabase 연동 설정이 저장되었습니다!' : '로컬 테스트 모드로 설정되었습니다.');
-        if (state.step === 3) prepareStep3Export();
+        if (state.step === 5) prepareStep3Export();
       });
 
       function atobSafe(s) {
@@ -1677,6 +1830,7 @@
       // ==================== INIT ====================
       if (window.lucide) lucide.createIcons();
       renderShotSlots();
+      goToStep(1);
       loadPresetFrames();
       // Try live camera silently; falls back smoothly to Demo Cam when unavailable
       startLiveCamera(true);
