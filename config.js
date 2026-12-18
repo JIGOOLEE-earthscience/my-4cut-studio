@@ -25,5 +25,11 @@ window.MY4CUT_CONFIG = {
   eventName: '',
 
   // 아무 조작이 없을 때 처음 화면으로 돌아가는 시간(초). 0 이면 끔.
-  idleResetSec: 120
+  idleResetSec: 120,
+
+  // QR 화면을 띄운 뒤 처음 화면으로 돌아가는 시간(초). 0 이면 끔.
+  qrResetSec: 40,
+
+  // '여기를 보세요' 화살표의 가로 위치(화면 왼쪽 0 ~ 오른쪽 100, %). 갤럭시탭 가로 모드 전면 카메라 = 50
+  cameraCueX: 50
 };
