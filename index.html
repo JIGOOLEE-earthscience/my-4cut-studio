@@ -183,7 +183,7 @@
         <canvas id="framePreviewCanvas" class="max-h-[68vh] w-auto max-w-full shadow-[0_16px_40px_rgba(30,36,51,0.18)] bg-white"></canvas>
       </div>
 
-      <div class="lg:col-span-7 card px-6 py-5 space-y-4">
+      <div class="lg:col-span-7 card px-6 py-5 flex flex-col gap-4 lg:max-h-[calc(100vh-124px)]">
         <div class="flex items-start justify-between gap-3">
           <div>
             <h2 class="font-serif text-[28px] font-extrabold m-0">프레임을 골라 주세요</h2>
@@ -192,6 +192,8 @@
           <button type="button" id="btnFrameBack" class="btn-ghost h-10 px-4 text-sm shrink-0">레이아웃 바꾸기</button>
         </div>
 
+        <!-- Only this middle part scrolls, so the title and the "촬영 시작하기" button stay on screen however many frames there are. -->
+        <div class="flex-1 min-h-0 overflow-y-auto -mx-2 px-2 space-y-4">
         <div id="presetFrameSection" class="hidden">
           <p class="eyebrow m-0 mb-2.5">캐릭터 · 행사 프레임</p>
           <div id="presetFrameGrid" class="grid grid-cols-4 gap-2.5"></div>
@@ -222,8 +224,9 @@
             </div>
           </div>
         </details>
+        </div>
 
-        <button type="button" id="btnStartShootFromFrame" class="btn-primary w-full h-16 text-xl">촬영 시작하기</button>
+        <button type="button" id="btnStartShootFromFrame" class="btn-primary w-full h-16 text-xl shrink-0">촬영 시작하기</button>
       </div>
     </section>
 
@@ -1234,21 +1237,37 @@
           ctx.save();
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
+          const setFont = (s) => { ctx.font = `800 ${s}px "Nanum Myeongjo", "Noto Sans KR", serif`; };
           let size = baseSize;
-          ctx.font = `800 ${size}px "Nanum Myeongjo", "Noto Sans KR", serif`;
-          const tw = ctx.measureText(text).width;
-          if (tw > maxW) { // long event names shrink to fit instead of running off the frame
-            size = Math.max(14, Math.floor(size * maxW / tw));
-            ctx.font = `800 ${size}px "Nanum Myeongjo", "Noto Sans KR", serif`;
+          let lines = [text];
+          setFont(size);
+          const widest = (ls) => Math.max(...ls.map(l => ctx.measureText(l).width));
+          const w1 = widest(lines);
+          if (w1 > maxW) {
+            // Long event names: shrink a little first; if that is still too small, split into two lines at a space.
+            const spaces = [];
+            for (let i = 0; i < text.length; i++) if (text[i] === ' ') spaces.push(i);
+            if (w1 > 0 && maxW / w1 >= 0.75 || !spaces.length) {
+              size = Math.max(14, Math.floor(baseSize * maxW / w1));
+            } else {
+              const mid = text.length / 2;
+              const cut = spaces.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
+              lines = [text.slice(0, cut), text.slice(cut + 1)];
+              const w2 = widest(lines);
+              if (w2 > maxW) size = Math.max(14, Math.floor(baseSize * maxW / w2));
+            }
+            setFont(size);
           }
+          const lineH = size * 1.2;
+          const extra = (lines.length - 1) * lineH / 2; // extra height of a 2-line name, split above and below
           ctx.fillStyle = cfg.color || theme.text;
-          ctx.fillText(text, W / 2, cfg.y - (state.showDate ? 16 * k : 0));
+          lines.forEach((ln, i) => ctx.fillText(ln, W / 2, cfg.y - (state.showDate ? 16 * k : 0) - extra + i * lineH));
           if (state.showDate) {
             const now = new Date();
             const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
             ctx.fillStyle = cfg.sub || theme.sub;
             ctx.font = `500 ${Math.round((isStrip ? 20 : 26) * k)}px "Noto Sans KR", sans-serif`;
-            ctx.fillText(dateStr, W / 2, cfg.y + (isStrip ? 24 : 34) * k);
+            ctx.fillText(dateStr, W / 2, cfg.y + (isStrip ? 24 : 34) * k + extra);
           }
           ctx.restore();
         };
