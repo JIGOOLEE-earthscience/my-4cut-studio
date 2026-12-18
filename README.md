@@ -1,0 +1,81 @@
+# MY 4CUT STUDIO
+
+갤럭시탭 브라우저에서 돌아가는 행사용 인생네컷 포토부스 웹앱(PWA).
+촬영 → 프레임 합성 → **Supabase Storage에 JPEG 업로드** → QR 스캔으로 스마트폰에 저장.
+
+## 폴더 구조
+
+```
+├─ index.html            포토부스 앱 (촬영·합성·QR)
+├─ download.html         QR 스캔 시 열리는 "사진 저장하기" 페이지
+├─ config.js             ★ Supabase URL / anon key 넣는 곳
+├─ manifest.json         PWA 설정 (홈 화면 설치 시 전체화면 실행)
+├─ sw.js                 서비스워커 (네트워크 우선, 끊기면 캐시 사용)
+├─ icons/                앱 아이콘
+├─ frames/
+│   ├─ frames.json       행사 전용 프레임 목록
+│   └─ *.png             투명 PNG 프레임
+├─ supabase/setup.sql    버킷·보안정책 생성 SQL
+├─ .nojekyll             GitHub Pages가 파일을 그대로 서빙하도록
+└─ HANDOFF.md            인수인계·로드맵 문서
+```
+
+## 1. Supabase 준비 (약 5분)
+
+1. https://supabase.com 에서 새 프로젝트 생성 (무료 플랜, 리전은 Seoul 권장)
+2. 왼쪽 **SQL Editor** → `supabase/setup.sql` 내용을 붙여넣고 **Run**
+   - `photobooth` 공개 버킷 생성 (JPEG만, 파일당 5MB 이하)
+   - 익명 **업로드(INSERT)만** 허용. 수정·삭제·목록조회는 불가
+3. **Project Settings → API** 에서
+   - `Project URL` → `config.js`의 `supabaseUrl`
+   - `anon public` 키 → `config.js`의 `supabaseAnonKey`
+   - ⚠️ `service_role` 키는 절대 넣지 마세요 (앱이 거부하도록 막아 두었습니다)
+
+> anon 키는 원래 브라우저에 공개되는 용도의 키라 GitHub에 올려도 괜찮습니다.
+> 실제 권한은 위 SQL의 정책이 결정합니다.
+
+## 2. GitHub Pages 배포
+
+1. 이 폴더 전체를 GitHub 저장소 루트에 올리기
+2. 저장소 **Settings → Pages → Source: Deploy from a branch → main / (root)** → Save
+3. 1~2분 후 `https://<아이디>.github.io/<저장소명>/` 접속 (https라서 카메라 권한 OK)
+
+## 3. 갤럭시탭 설치
+
+- 크롬: 메뉴 ⋮ → **홈 화면에 추가 / 앱 설치** → 아이콘으로 실행하면 주소창 없이 전체화면
+- 삼성 인터넷: 메뉴 → **현재 페이지 추가 → 홈 화면**
+
+## 4. 행사 전용 프레임 추가
+
+1. 투명 PNG를 만듭니다. 사진 칸 좌표:
+   - 1×4 스트립 `600×1800`: 슬롯 x42 / y46·444·842·1240 / 516×374
+   - 2×2 포토카드 `1200×1800`: 슬롯 x54·616 / y66·822 / 530×720
+2. `frames/` 폴더에 넣고 `frames/frames.json`에 등록:
+   ```json
+   { "frames": [
+     { "name": "2027 졸업식", "strip": "grad-strip.png", "grid": "grad-grid.png" }
+   ] }
+   ```
+   한쪽 레이아웃만 만들었다면 해당 키만 넣어도 됩니다.
+3. 2단계 화면의 **행사 전용 프레임**에서 탭 한 번으로 선택
+
+## 동작 방식
+
+- 완성 시 캔버스를 `image/jpeg` 품질 0.9로 변환 → `photobooth/YYYYMMDD/<16자 난수>.jpg`로 업로드
+- QR 내용: `https://.../download.html?id=YYYYMMDD/xxxx.jpg` (짧은 주소라 QR이 덜 촘촘함)
+- `download.html`은 사진을 보여주고 **사진 저장하기** 버튼 제공
+  (공유 시트 → 다운로드 → Supabase `?download=` 순으로 시도, 실패 시 길게 눌러 저장 안내)
+- Supabase 미설정 또는 업로드 실패 시 "로컬 테스트 QR"로 대체 표시
+
+## 로컬 테스트
+
+`config.js`, `frames.json`을 읽으려면 파일을 더블클릭하지 말고 간이 서버로 여세요:
+
+```powershell
+npx serve .
+```
+
+## 행사 후 정리
+
+Supabase 대시보드 → Storage → `photobooth` → 날짜 폴더 선택 → 삭제.
+무료 플랜은 1주일 미사용 시 일시정지되므로 **행사 전날 대시보드 접속**으로 활성 상태를 확인하세요.
