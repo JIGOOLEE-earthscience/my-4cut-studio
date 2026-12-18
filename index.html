@@ -89,11 +89,13 @@
     .filter-cool { filter: saturate(0.92) hue-rotate(-8deg) brightness(1.04) contrast(1.04); }
     .filter-pink { filter: saturate(1.1) brightness(1.06) contrast(0.96) sepia(10%) hue-rotate(-18deg); }
 
+    /* the countdown sits low and stays see-through, so the guest's face is never covered */
+    .countdown-num { opacity: .5; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
     .countdown-pop { animation: popScale 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes popScale {
-      0% { transform: scale(1.6); opacity: 0; }
-      40% { transform: scale(0.95); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
+      0% { transform: scale(1.35); opacity: 0; }
+      40% { transform: scale(0.97); opacity: .6; }
+      100% { transform: scale(1); opacity: .5; }
     }
     .toast-enter { animation: toastUp 0.25s ease-out forwards; }
     @keyframes toastUp {
@@ -272,10 +274,11 @@
             <button type="button" data-timer="0" class="timer-btn cam-timer">수동</button>
           </div>
 
-          <div id="countdownOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/25 pointer-events-none">
-            <span id="countdownShotLabel" class="px-4 py-1 rounded-full bg-black/60 text-white text-sm font-bold mb-3 tracking-wide">1 / 6 컷 촬영</span>
-            <div id="countdownNumber" class="font-serif text-9xl font-extrabold text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">3</div>
-            <span class="mt-4 px-4 py-1.5 rounded-full bg-white text-navy text-base font-bold">↑ 화면 위 카메라를 봐 주세요</span>
+          <div id="countdownOverlay" class="hidden absolute inset-0 z-20 pointer-events-none">
+            <span id="countdownShotLabel" class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/35 text-white/90 text-xs font-bold tracking-wide whitespace-nowrap">1 / 6 컷 촬영</span>
+            <div class="absolute bottom-3 inset-x-0 flex justify-center">
+              <div id="countdownNumber" class="countdown-num font-serif text-[60px] leading-none font-extrabold text-white">3</div>
+            </div>
           </div>
 
           <div id="flashOverlay" class="flash-overlay absolute inset-0 bg-white z-30"></div>
@@ -1022,7 +1025,7 @@
       async function runCountdownAndCapture(slotIdx, signal) {
         if (state.timerSec > 0) {
           els.countdownOverlay.classList.remove('hidden');
-          els.countdownShotLabel.textContent = `${slotIdx + 1} / ${SHOT_COUNT} 컷 촬영`;
+          els.countdownShotLabel.textContent = `${slotIdx + 1} / ${SHOT_COUNT} 컷 · ↑ 위 카메라를 봐 주세요`;
           for (let sec = state.timerSec; sec >= 1; sec--) {
             els.countdownNumber.textContent = String(sec);
             els.countdownNumber.classList.remove('countdown-pop');
@@ -1726,15 +1729,14 @@
       els.btnPickBack.addEventListener('click', () => goToStep(3));
       els.btnGoToFrameFromPick.addEventListener('click', () => goToStep(5));
 
+      const DEFAULT_TIMER_SEC = 10; // every new guest starts at 10 s; only those who want 5 s / manual change it
+      function setTimer(sec) {
+        state.timerSec = sec;
+        els.timerBtns.forEach(b => b.classList.toggle('is-on', Number(b.dataset.timer) === sec));
+        renderShotSlots();
+      }
       els.timerBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.timerSec = Number(btn.dataset.timer);
-          els.timerBtns.forEach(b => {
-            const active = Number(b.dataset.timer) === state.timerSec;
-            b.classList.toggle('is-on', active);
-          });
-          renderShotSlots();
-        });
+        btn.addEventListener('click', () => setTimer(Number(btn.dataset.timer)));
       });
 
       [...els.filterBtns2].forEach(btn => {
@@ -1851,7 +1853,7 @@
         state.presetFrameIdx = -1;
         syncFrameUI();
         applyFilterUI();
-        renderShotSlots();
+        setTimer(DEFAULT_TIMER_SEC);
         goToStep(1);
         showToast(msg || '새 촬영을 시작할 준비가 되었어요!');
       }
