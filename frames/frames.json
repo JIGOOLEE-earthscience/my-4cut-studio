@@ -47,7 +47,7 @@
       }
     },
     {
-      "name": "크림슨 타이거",
+      "name": "고려대",
       "strip": "tiger-strip.webp",
       "grid": "tiger-grid.webp",
       "slots": {
@@ -70,7 +70,7 @@
       }
     },
     {
-      "name": "남양고 노트",
+      "name": "남양고",
       "strip": "namyang-strip.webp",
       "grid": "namyang-grid.webp",
       "slots": {
@@ -93,7 +93,7 @@
       }
     },
     {
-      "name": "네이비 골드",
+      "name": "서울대",
       "strip": "navygold-strip.webp",
       "grid": "navygold-grid.webp",
       "slots": {
@@ -116,7 +116,7 @@
       }
     },
     {
-      "name": "카메라 앱",
+      "name": "아이폰 카메라",
       "strip": "camera-strip.webp",
       "grid": "camera-grid.webp",
       "slots": {
@@ -135,7 +135,7 @@
       }
     },
     {
-      "name": "블루 이글",
+      "name": "연세대",
       "strip": "eagle-strip.webp",
       "grid": "eagle-grid.webp",
       "slots": {
@@ -181,7 +181,7 @@
       }
     },
     {
-      "name": "메리 크리스마스",
+      "name": "크리스마스",
       "strip": "xmas-strip.webp",
       "grid": "xmas-grid.webp",
       "slots": {
