@@ -140,19 +140,25 @@
 
       $('btnSave').addEventListener('click', async () => {
         const btnText = $('btnSaveText');
-        // 1) Mobile share sheet with the actual file → "이미지 저장 / 사진에 저장"
-        try {
-          if (cachedBlob && navigator.canShare) {
-            const file = new File([cachedBlob], fileName, { type: 'image/jpeg' });
-            if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: '내 인생네컷' });
-              return;
+        // iPhone/iPad: browsers cannot write to Photos directly. The share sheet's
+        // "이미지 저장" is the only one-tap path, so it stays first there.
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          try {
+            if (cachedBlob && navigator.canShare) {
+              const file = new File([cachedBlob], fileName, { type: 'image/jpeg' });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: '내 인생네컷' });
+                return;
+              }
             }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
           }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return; // user closed the share sheet
         }
-        // 2) Download via blob link (Android Chrome / desktop)
+        // Android / desktop: direct download, no share sheet.
+        // The file lands in the phone's Download folder, which Gallery/Google Photos list as an album.
         try {
           if (cachedBlob) {
             const url = URL.createObjectURL(cachedBlob);
@@ -160,12 +166,13 @@
             a.href = url; a.download = fileName;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-            btnText.textContent = '저장 완료! (다운로드 폴더 확인)';
+            btnText.textContent = '저장 완료! 갤러리의 Download 앨범을 확인하세요';
             return;
           }
         } catch (_) {}
-        // 3) Last resort: server-side attachment download
+        // Fallback: server-sent attachment download
         location.href = attachmentUrl;
+        btnText.textContent = '저장 중… 갤러리의 Download 앨범을 확인하세요';
       });
     })();
   </script>
