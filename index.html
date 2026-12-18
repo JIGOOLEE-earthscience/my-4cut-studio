@@ -69,6 +69,8 @@
     /* camera cue: points at the tablet's front camera above the screen */
     #cameraCue { position: fixed; top: 2px; z-index: 40; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
     #cameraCue.hidden { display: none; }
+    .cam-timer { height: 40px; min-width: 62px; padding: 0 14px; border-radius: 999px; color: rgba(255,255,255,.85); font-size: 14px; font-weight: 700; transition: background-color .15s, color .15s; }
+    .cam-timer.is-on { background: #FFFFFF; color: #1F2D4A; }
     #cameraCue.editing { z-index: 60; } /* stays above the settings backdrop while its position is being set */
     #cameraCue .cue-arrow { width: 26px; height: 26px; color: #1F2D4A; animation: cueBob 1.2s ease-in-out infinite; }
     #cameraCue .cue-label { padding: 5px 14px; border-radius: 999px; background: #EEF1F6; color: #1F2D4A; font-size: 14px; font-weight: 700; white-space: nowrap; transition: background-color .2s, color .2s, transform .2s; }
@@ -263,6 +265,13 @@
             </div>
           </div>
 
+          <div id="timerOverlay" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 p-1 pl-3.5 rounded-full bg-black/55 backdrop-blur-md">
+            <span class="text-[11px] font-bold text-white/70 mr-1 whitespace-nowrap">타이머</span>
+            <button type="button" data-timer="5" class="timer-btn cam-timer">5초</button>
+            <button type="button" data-timer="10" class="timer-btn cam-timer is-on">10초</button>
+            <button type="button" data-timer="0" class="timer-btn cam-timer">수동</button>
+          </div>
+
           <div id="countdownOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/25 pointer-events-none">
             <span id="countdownShotLabel" class="px-4 py-1 rounded-full bg-black/60 text-white text-sm font-bold mb-3 tracking-wide">1 / 6 컷 촬영</span>
             <div id="countdownNumber" class="font-serif text-9xl font-extrabold text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">3</div>
@@ -309,33 +318,6 @@
             <span>사진 고르기로 이동</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-        </div>
-
-        <div class="card p-5 space-y-4">
-          <div>
-            <p class="eyebrow m-0 mb-2">레이아웃</p>
-            <div class="flex items-center justify-between gap-2 px-3.5 h-11 rounded-lg bg-navy-50">
-              <span id="layoutBadge" class="text-sm font-bold text-navy">1×4 클래식</span>
-              <button type="button" id="btnChangeLayout" class="text-xs font-bold text-sub hover:text-navy underline">바꾸기</button>
-            </div>
-            <p class="text-[11px] text-sub mt-1.5 mb-0">레이아웃을 바꾸면 촬영한 컷이 초기화돼요.</p>
-          </div>
-          <div>
-            <p class="eyebrow m-0 mb-2">프레임</p>
-            <div class="flex items-center justify-between gap-2 px-3.5 h-11 rounded-lg bg-navy-50">
-              <span id="frameBadge" class="text-sm font-bold text-navy truncate">화이트</span>
-              <button type="button" id="btnChangeFrame" class="text-xs font-bold text-sub hover:text-navy underline shrink-0">바꾸기</button>
-            </div>
-          </div>
-          <div>
-            <p class="eyebrow m-0 mb-2">촬영 타이머</p>
-            <div class="grid grid-cols-4 gap-2">
-              <button type="button" data-timer="3" class="timer-btn opt pill is-on h-11 text-sm font-bold">3초</button>
-              <button type="button" data-timer="5" class="timer-btn opt pill h-11 text-sm font-bold">5초</button>
-              <button type="button" data-timer="10" class="timer-btn opt pill h-11 text-sm font-bold">10초</button>
-              <button type="button" data-timer="0" class="timer-btn opt pill h-11 text-sm font-bold">수동</button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -554,7 +536,7 @@
         mirror: true,
         soundEnabled: true,
         layout: 'strip', // 'strip' (1x4) | 'grid' (2x2)
-        timerSec: 3, // 3 | 5 | 10 | 0 (manual)
+        timerSec: 10, // 5 | 10 | 0 (manual)
         filter: 'none', // 'none' | 'bw' | 'warm' | 'cool' | 'pink'
         shots: Array(6).fill(null), // Array of dataURLs (6 takes)
         picked: [], // indexes into shots chosen for the 4 slots, in slot order
@@ -641,8 +623,6 @@
         btnGoToFrame: document.getElementById('btnGoToFrame'),
         layoutCards: document.querySelectorAll('.layout-card'),
         previewBox: document.getElementById('previewBox'),
-        layoutBadge: document.getElementById('layoutBadge'),
-        btnChangeLayout: document.getElementById('btnChangeLayout'),
         pickGrid: document.getElementById('pickGrid'),
         pickPreview: document.getElementById('pickPreview'),
         pickPreviewCanvas: document.getElementById('pickPreviewCanvas'),
@@ -657,8 +637,7 @@
         framePreviewCanvas: document.getElementById('framePreviewCanvas'),
         btnFrameBack: document.getElementById('btnFrameBack'),
         btnStartShootFromFrame: document.getElementById('btnStartShootFromFrame'),
-        btnChangeFrame: document.getElementById('btnChangeFrame'),
-        frameBadge: document.getElementById('frameBadge'),
+        timerOverlay: document.getElementById('timerOverlay'),
         btnStartFromLayout: document.getElementById('btnStartFromLayout'),
         eventNameLabel: document.getElementById('eventNameLabel'),
         inputEventName: document.getElementById('inputEventName'),
@@ -1093,6 +1072,7 @@
 
         // Auto sequence or single slot retake
         state.isShooting = true;
+        els.timerOverlay.classList.add('hidden');
         els.cameraCue.classList.add('is-live');
         state.shootAbortController = new AbortController();
         const { signal } = state.shootAbortController;
@@ -1123,6 +1103,7 @@
           }
         } finally {
           state.isShooting = false;
+          els.timerOverlay.classList.remove('hidden');
           els.cameraCue.classList.remove('is-live');
           state.shootAbortController = null;
           els.countdownOverlay.classList.add('hidden');
@@ -1527,7 +1508,6 @@
           els.demoCanvas.width = L.demo[0];
           els.demoCanvas.height = L.demo[1];
         }
-        els.layoutBadge.textContent = L.label;
       }
 
       function selectLayout(key) {
@@ -1639,7 +1619,7 @@
         }
         resetIdle();
         if (stepNum === 2) { renderPresetFrameButtons(); renderFramePreview(); }
-        if (stepNum === 3) { applyPreviewLayout(); renderShotSlots(); els.frameBadge.textContent = frameLabel(); }
+        if (stepNum === 3) { applyPreviewLayout(); renderShotSlots(); }
         if (stepNum === 4) renderPickGrid();
         if (stepNum === 5) renderCompositeCanvas();
       }
@@ -1726,7 +1706,6 @@
         card.addEventListener('click', () => { state.pendingLayout = card.dataset.layout; syncLayoutCards(); });
       });
       els.btnStartFromLayout.addEventListener('click', () => selectLayout(state.pendingLayout));
-      els.btnChangeLayout.addEventListener('click', () => goToStep(1));
 
       els.pickGrid.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-pick]');
@@ -1770,7 +1749,6 @@
         els.frameBtns.forEach(b => b.classList.toggle('is-on', !custom && state.presetFrameIdx < 0 && b.dataset.frame === state.frameTheme));
         els.presetFrameGrid.querySelectorAll('[data-preset]').forEach(b =>
           b.classList.toggle('is-on', !custom && Number(b.dataset.preset) === state.presetFrameIdx));
-        els.frameBadge.textContent = frameLabel();
       }
       function clearCustomFrame() {
         state.customFrameImg = null;
@@ -1832,7 +1810,6 @@
 
       els.btnFrameBack.addEventListener('click', () => goToStep(1));
       els.btnStartShootFromFrame.addEventListener('click', () => goToStep(3));
-      els.btnChangeFrame.addEventListener('click', () => goToStep(2));
 
       els.inputFooterText.value = state.footerText;
       els.inputFooterText.addEventListener('input', (e) => {
