@@ -56,6 +56,8 @@
 
 > **2026-12-18 v0.2 업데이트:** 폴더 구조 정리, Supabase Storage(JPEG 0.9) 업로드, `download.html`, PWA(manifest·sw·아이콘), `frames/frames.json` 프리셋 프레임 로더 완료. RLS는 `supabase/setup.sql`로 적용(INSERT만 허용, 목록 조회 방지를 위해 SELECT는 열지 않음). 설정 방법은 `README.md` 참고.
 
+> **2026-12-21 v1.3.0:** 화면의 설정(톱니바퀴) 버튼을 없애고, 로고 `MY 4CUT STUDIO`를 3초 길게 누르거나 7번 빠르게 탭해야 열리는 숨은 관리자 설정으로 바꿈(Supabase 연결 정보는 그 안에서도 접힌 칸). 하단 문구는 손님마다 기본 문구로 초기화되고, 기본 문구 세트를 여러 개 저장해 고를 수 있음(`localStorage`: `my4cut_phrases`, `my4cut_phraseIdx`). v1.2.7에서 모든 프레임 이미지의 제미나이 워터마크를 제거함.
+
 ### Phase 1. GitHub 배포 및 갤럭시탭 S11 실기기 테스트 (최우선)
 
 - [ ] 현재 `galaxy_tab_4cut_photobooth.html`을 GitHub 저장소 루트에 `index.html`로 커밋
